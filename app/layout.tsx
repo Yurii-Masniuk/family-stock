@@ -1,6 +1,9 @@
 import { Metadata } from "next";
-import TanStackProvider from "@/features/components/providers/TanStackProvider";
-import AuthProvider from "@/features/components/providers/AuthProvider";
+import "./globals.css";
+// import TanStackProvider from "@/shared/providers/TanStackProvider";
+// import AuthProvider from "@/shared/providers/AuthProvider";
+import Footer from "@/features/Footer/components/Footer";
+import Header from "@/features/Header/components/Header";
 
 export const metadata: Metadata = {
     title: 'Family-stock',
@@ -15,12 +18,13 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <TanStackProvider>
-          <AuthProvider>
-            {/* <Header/> */}
-          {children}
-          </AuthProvider>
-        </TanStackProvider>
+        {/* <TanStackProvider> */}
+          {/* <AuthProvider> */}
+            <Header/>
+            <main>{children}</main>
+            <Footer/>
+          {/* </AuthProvider> */}
+        {/* </TanStackProvider> */}
       </body>
     </html>
   );
