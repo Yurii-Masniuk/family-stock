@@ -1,0 +1,68 @@
+.footer {
+    position: sticky;
+    bottom: 0;
+    width: 100%;
+    height: var(--footer-height, 66px);
+    background-color: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid var(--border-color, #e2e8f0);
+    border-radius: 0 0 24px 24px;
+    z-index: 30;
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.04);
+}
+
+.nav {
+    height: 100%;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 0 12px;
+}
+
+.navItem {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    color: #94a3b8;
+    padding: 4px 16px;
+    border-radius: 12px;
+    transition: color 0.2s ease;
+    text-decoration: none;
+}
+
+.navItem:hover {
+    color: #64748b;
+}
+
+.iconWrapper {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s ease;
+}
+
+.label {
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.1;
+}
+
+/* Активний стан вкладки (RAL 5018 як в оригіналі) */
+.navItem.active,
+.navItem.active:hover,
+.navItem.active:focus-visible {
+    color: #058B8C;
+}
+
+.navItem.active .iconWrapper {
+    background-color: #E6F5F5;
+}
+
+.navItem.active .label {
+    font-weight: 700;
+}

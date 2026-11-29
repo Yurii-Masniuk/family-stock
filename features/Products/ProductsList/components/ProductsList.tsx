@@ -56,6 +56,8 @@ const ProductsList = () => {
           </div>
         ))}
       </ul>}
+
+      {!isLoading && !error && !products && <p className={css.noCars}>Продуктів не знайдено</p>}
       
     </div>
   );

@@ -1,4 +1,4 @@
-import css from './age.module.css';
+import css from './page.module.css';
 
 interface PageProps{
 
@@ -7,7 +7,7 @@ interface PageProps{
 const Page = ({}:PageProps) => {
   return (
     <div className={css['page']}>
-      Page
+      Create new product
     </div>
   );
 };
