@@ -17,7 +17,7 @@ const ProductItem = ({element, isActive, owner}:ProductItemProps) => {
           
             <div>              
                 <p>element.name</p>
-                <p>owner</p>
+                <p>{owner}</p>
             </div>
 
             <div>
