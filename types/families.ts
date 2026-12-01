@@ -36,13 +36,21 @@ export interface Pagination {
 };
 
 export interface GetFamiliesParams {
-    page?: number;
-    limit?: number;
+  page?: number;
+  limit?: number;
 };
 
 export interface GetFamiliesResponse {
-    data: Family[];
-    pagination: Pagination;
+  data: Family[];
+  pagination: Pagination;
+};
+
+export interface CreateFamilyPayload {
+  name: string;
+};
+
+export interface CreateFamilyResponse {
+  data: Family;
 };
 
 export interface ApiErrorResponse {
