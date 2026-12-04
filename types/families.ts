@@ -3,7 +3,7 @@ export interface Member {
     createdAt: string;
     updatedAt: string;
     name: string;
-    picture: string;
+    picture: string | null;
 };
 
 // Масив ID учасників
@@ -52,6 +52,10 @@ export interface CreateFamilyPayload {
 export interface CreateFamilyResponse {
   data: Family;
 };
+
+export interface GetFamilyByIdResponse {
+  data: FamilyDetails;
+}
 
 export interface ApiErrorResponse {
   error: {
