@@ -27,9 +27,11 @@ export const POST = async (req: NextRequest) => {
     try {
         const body = await req.json();
         const cookieStore = await cookies();
+        const csrfToken = req.headers.get('x-csrf-token');
         const res = await globalServer.post('/families', body, {
             headers: {
                 Cookie: cookieStore.toString(),
+                ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}),
             },
         });
         return NextResponse.json(res.data);

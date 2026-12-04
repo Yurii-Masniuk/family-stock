@@ -55,7 +55,15 @@ export interface CreateFamilyResponse {
 
 export interface GetFamilyByIdResponse {
   data: FamilyDetails;
-}
+};
+
+export interface UpdateFamilyPayload {
+  name: string;
+};
+
+export interface UpdateFamilyResponse {
+  data: Family;
+};
 
 export interface ApiErrorResponse {
   error: {
