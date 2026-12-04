@@ -54,7 +54,7 @@ export const DELETE = async (req: NextRequest, { params }: IdParams) => {
         const cookieStore = await cookies();
         const { id } = await params;
         const csrfToken = req.headers.get('x-csrf-token');
-        const res = await globalServer.delete(`/families/${id}`, {
+        await globalServer.delete(`/families/${id}`, {
             headers: {
                 Cookie: cookieStore.toString(),
                 ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}),
