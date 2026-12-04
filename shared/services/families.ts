@@ -1,4 +1,13 @@
-import { CreateFamilyPayload, CreateFamilyResponse, GetFamiliesParams, GetFamiliesResponse, GetFamilyByIdResponse, UpdateFamilyPayload, UpdateFamilyResponse } from "@/types/families";
+import {
+    CreateFamilyPayload,
+    CreateFamilyResponse,
+    Family,
+    GetFamiliesParams,
+    GetFamiliesResponse,
+    GetFamilyByIdResponse,
+    UpdateFamilyPayload,
+    UpdateFamilyResponse
+} from "@/types/families";
 import { proxyServer } from "./server-config";
 
 export const getFamilies = async (params?: GetFamiliesParams) => {
@@ -16,7 +25,12 @@ export const getFamilyById = async (id: string) => {
     return res.data;
 };
 
-export const UpdateFamily = async (id: string, body: UpdateFamilyPayload) => {
+export const updateFamily = async (id: string, body: UpdateFamilyPayload) => {
     const res = await proxyServer.patch<UpdateFamilyResponse>(`/families/${id}`, body);
+    return res.data;
+};
+
+export const deleteFamily = async (id: string) => {
+    const res = await proxyServer.delete<Family>(`/families/${id}`);
     return res.data;
 };
