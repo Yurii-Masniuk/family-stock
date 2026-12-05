@@ -65,6 +65,10 @@ export interface UpdateFamilyResponse {
   data: Family;
 };
 
+export interface GetMembersResponse {
+  data: Member[];
+};
+
 export interface ApiErrorResponse {
   error: {
     code: string;

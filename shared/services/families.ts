@@ -1,10 +1,10 @@
 import {
     CreateFamilyPayload,
     CreateFamilyResponse,
-    Family,
     GetFamiliesParams,
     GetFamiliesResponse,
     GetFamilyByIdResponse,
+    GetMembersResponse,
     UpdateFamilyPayload,
     UpdateFamilyResponse
 } from "@/types/families";
@@ -31,6 +31,11 @@ export const updateFamily = async (id: string, body: UpdateFamilyPayload) => {
 };
 
 export const deleteFamily = async (id: string) => {
-    const res = await proxyServer.delete<Family>(`/families/${id}`);
+    const res = await proxyServer.delete<void>(`/families/${id}`);
+    return res.data;
+};
+
+export const getMemberProfiles = async (id: string) => {
+    const res = await proxyServer.get<GetMembersResponse>(`/families/${id}/members`);
     return res.data;
 };
