@@ -17,7 +17,7 @@ export const GET = async () => {
     } catch (error) {
         const err = error as AxiosError<{ message: string }>;
         return NextResponse.json(
-            { error: err.response?.data.message || err.message },
+            { error: err.response?.data.message || err.message  || "Не вдалося завантажити дані родини", },
             { status: err.response?.status || 500 },
         );
     };
@@ -38,7 +38,7 @@ export const POST = async (req: NextRequest) => {
     } catch (error) {
         const err = error as AxiosError<ApiErrorResponse>;
         return NextResponse.json(
-            { error: err.response?.data.error?.message || err.message },
+            { error: err.response?.data.error?.message || err.message  || "Не вдалося завантажити дані родини", },
             { status: err.response?.status || 500 },
         );
     };

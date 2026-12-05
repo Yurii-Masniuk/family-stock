@@ -1,6 +1,8 @@
 import {
     CreateFamilyPayload,
     CreateFamilyResponse,
+    CreateInvitationPayload,
+    CreateInvitationResponse,
     GetFamiliesParams,
     GetFamiliesResponse,
     GetFamilyByIdResponse,
@@ -50,4 +52,9 @@ export const updateCurrentOwner = async (familyId: string, body: UpdateOwnerPayl
 
 export const removeFamilyMember = async ({familyId, userId}: RemoveMemberParams): Promise<void> => {
   await proxyServer.delete<void>(`/families/${familyId}/members/${userId}`);
+};
+
+export const createInvitation = async (familyId: string, body: CreateInvitationPayload) => {
+    const res = await proxyServer.post<CreateInvitationResponse>(`/families/${familyId}/invitation`, body);
+    return res.data;
 };

@@ -82,6 +82,20 @@ export interface RemoveMemberParams {
   userId: string;
 };
 
+export interface Invitation {
+  token: string;
+  url: string;
+  expiresAt: string;
+};
+
+export interface CreateInvitationPayload {
+  expiresInDays?: number;
+};
+
+export interface CreateInvitationResponse {
+  data: Invitation;
+};
+
 export interface ApiErrorResponse {
   error: {
     code: string;
