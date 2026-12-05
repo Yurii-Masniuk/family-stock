@@ -6,7 +6,9 @@ import {
     GetFamilyByIdResponse,
     GetMembersResponse,
     UpdateFamilyPayload,
-    UpdateFamilyResponse
+    UpdateFamilyResponse,
+    UpdateOwnerPayload,
+    UpdateOwnerResponse
 } from "@/types/families";
 import { proxyServer } from "./server-config";
 
@@ -37,5 +39,10 @@ export const deleteFamily = async (id: string) => {
 
 export const getMemberProfiles = async (id: string) => {
     const res = await proxyServer.get<GetMembersResponse>(`/families/${id}/members`);
+    return res.data;
+};
+
+export const updateCurrentOwner = async (id: string, body: UpdateOwnerPayload) => {
+    const res = await proxyServer.patch<UpdateOwnerResponse>(`/families/${id}/owner`, body);
     return res.data;
 };

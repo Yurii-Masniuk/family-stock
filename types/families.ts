@@ -69,6 +69,14 @@ export interface GetMembersResponse {
   data: Member[];
 };
 
+export interface UpdateOwnerPayload {
+  ownerId: string;
+};
+
+export interface UpdateOwnerResponse {
+  data: Family;
+};
+
 export interface ApiErrorResponse {
   error: {
     code: string;
