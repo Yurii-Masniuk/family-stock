@@ -5,6 +5,7 @@ import {
     GetFamiliesResponse,
     GetFamilyByIdResponse,
     GetMembersResponse,
+    RemoveMemberParams,
     UpdateFamilyPayload,
     UpdateFamilyResponse,
     UpdateOwnerPayload,
@@ -22,27 +23,31 @@ export const createFamily = async (body: CreateFamilyPayload) => {
     return res.data;
 };
 
-export const getFamilyById = async (id: string) => {
-    const res = await proxyServer.get<GetFamilyByIdResponse>(`/families/${id}`);
+export const getFamilyById = async (familyId: string) => {
+    const res = await proxyServer.get<GetFamilyByIdResponse>(`/families/${familyId}`);
     return res.data;
 };
 
-export const updateFamily = async (id: string, body: UpdateFamilyPayload) => {
-    const res = await proxyServer.patch<UpdateFamilyResponse>(`/families/${id}`, body);
+export const updateFamily = async (familyId: string, body: UpdateFamilyPayload) => {
+    const res = await proxyServer.patch<UpdateFamilyResponse>(`/families/${familyId}`, body);
     return res.data;
 };
 
-export const deleteFamily = async (id: string) => {
-    const res = await proxyServer.delete<void>(`/families/${id}`);
+export const deleteFamily = async (familyId: string) => {
+    const res = await proxyServer.delete<void>(`/families/${familyId}`);
     return res.data;
 };
 
-export const getMemberProfiles = async (id: string) => {
-    const res = await proxyServer.get<GetMembersResponse>(`/families/${id}/members`);
+export const getMemberProfiles = async (familyId: string) => {
+    const res = await proxyServer.get<GetMembersResponse>(`/families/${familyId}/members`);
     return res.data;
 };
 
-export const updateCurrentOwner = async (id: string, body: UpdateOwnerPayload) => {
-    const res = await proxyServer.patch<UpdateOwnerResponse>(`/families/${id}/owner`, body);
+export const updateCurrentOwner = async (familyId: string, body: UpdateOwnerPayload) => {
+    const res = await proxyServer.patch<UpdateOwnerResponse>(`/families/${familyId}/owner`, body);
     return res.data;
+};
+
+export const removeFamilyMember = async ({familyId, userId}: RemoveMemberParams): Promise<void> => {
+  await proxyServer.delete<void>(`/families/${familyId}/members/${userId}`);
 };

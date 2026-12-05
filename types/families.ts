@@ -77,6 +77,11 @@ export interface UpdateOwnerResponse {
   data: Family;
 };
 
+export interface RemoveMemberParams {
+  familyId: string;
+  userId: string;
+};
+
 export interface ApiErrorResponse {
   error: {
     code: string;

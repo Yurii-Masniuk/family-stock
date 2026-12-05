@@ -5,14 +5,14 @@ import { cookies } from "next/headers"
 import { NextRequest, NextResponse } from "next/server"
 
 interface IdParams {
-    params: Promise<{id: string}>,
+    params: Promise<{familyId: string}>,
 };
 
 export const GET = async (req: NextRequest, { params }: IdParams) => {
     try {
         const cookieStore = await cookies();
-        const { id } = await params;
-        const res = await globalServer.get(`/families/${id}`, {
+        const { familyId } = await params;
+        const res = await globalServer.get(`/families/${familyId}`, {
             headers: {
                 Cookie: cookieStore.toString(),
             },
@@ -30,10 +30,10 @@ export const GET = async (req: NextRequest, { params }: IdParams) => {
 export const PATCH = async (req: NextRequest, { params }: IdParams) => {
     try {
         const cookieStore = await cookies();
-        const { id } = await params;
+        const { familyId } = await params;
         const body = await req.json();
         const csrfToken = req.headers.get('x-csrf-token');
-        const res = await globalServer.patch(`/families/${id}`, body, {
+        const res = await globalServer.patch(`/families/${familyId}`, body, {
             headers: {
                 Cookie: cookieStore.toString(),
                 ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}),
@@ -52,15 +52,15 @@ export const PATCH = async (req: NextRequest, { params }: IdParams) => {
 export const DELETE = async (req: NextRequest, { params }: IdParams) => {
     try {
         const cookieStore = await cookies();
-        const { id } = await params;
+        const { familyId } = await params;
         const csrfToken = req.headers.get('x-csrf-token');
-        await globalServer.delete(`/families/${id}`, {
+        await globalServer.delete(`/families/${familyId}`, {
             headers: {
                 Cookie: cookieStore.toString(),
                 ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}),
             },
         });
-        return NextResponse.json(null, { status: 204 });
+        return new NextResponse(null, { status: 204 });
     } catch (error) {
         const err = error as AxiosError<ApiErrorResponse>;
         return NextResponse.json(
