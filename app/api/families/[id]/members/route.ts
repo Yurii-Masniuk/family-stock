@@ -21,7 +21,7 @@ export const GET = async (req: NextRequest, { params }: IdParams) => {
     } catch (error) {
         const err = error as AxiosError<ApiErrorResponse>;
         return NextResponse.json(
-            { error: err.response?.data.error?.message || err.message || "Не вдалося завантажити дані учасника", },
+            { error: err.response?.data.error?.message || err.message || "Не вдалося завантажити учасників родини", },
             { status: err.response?.status || 500 },
         );
     };
