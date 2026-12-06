@@ -26,11 +26,19 @@ export interface CreateCategoryProductResponse {
   data: Category;
 };
 
-export interface GetCategoryParams {
+export interface GetCategoryByIdParams {
   familyId: string;
   categoryId: string;
 };
 
-export interface GetCategoryResponse {
+export interface GetCategoryByIdResponse {
   data: Category;
 };
+
+export interface UpdateCategoryProductPayload {
+  name: string;
+}
+
+export interface UpdateCategoryProductResponse {
+  data: Category;
+}

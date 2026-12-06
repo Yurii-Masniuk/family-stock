@@ -3,8 +3,10 @@ import {
     CreateCategoryProductResponse,
     GetCategoriesParams,
     GetCategoriesResponse,
-    GetCategoryParams,
-    GetCategoryResponse
+    GetCategoryByIdParams,
+    GetCategoryByIdResponse,
+    UpdateCategoryProductPayload,
+    UpdateCategoryProductResponse,
 } from "@/types/categories";
 import { proxyServer } from "./server-config";
 
@@ -18,7 +20,12 @@ export const createCategory = async (familyId: string, body: CreateCategoryProdu
     return res.data;
 };
 
-export const getCategoryById = async ({ familyId, categoryId }: GetCategoryParams) => {
-    const res = await proxyServer.get<GetCategoryResponse>(`/families/${familyId}/categories/${categoryId}`);
+export const getCategoryById = async ({ familyId, categoryId }: GetCategoryByIdParams) => {
+    const res = await proxyServer.get<GetCategoryByIdResponse>(`/families/${familyId}/categories/${categoryId}`);
+    return res.data;
+};
+
+export const updateCategoryById = async ({ familyId, categoryId, }: GetCategoryByIdParams, body: UpdateCategoryProductPayload) => {
+    const res = await proxyServer.patch<UpdateCategoryProductResponse>(`/families/${familyId}/categories/${categoryId}`, body);
     return res.data;
 };
