@@ -37,8 +37,8 @@ export interface GetCategoryByIdResponse {
 
 export interface UpdateCategoryProductPayload {
   name: string;
-}
+};
 
 export interface UpdateCategoryProductResponse {
   data: Category;
-}
+};

@@ -42,3 +42,14 @@ export interface GetProductByIdParams {
 export interface GetProductByIdResponse {
   data: Product;
 };
+
+export interface UpdateProductPayload {
+    name?: string;
+    unit?: string;
+    categoryId?: string | null;
+    isPopular?: boolean;
+};
+
+export interface UpdateProductResponse {
+  data: Product;
+};
