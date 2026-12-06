@@ -29,3 +29,8 @@ export const updateCategoryById = async ({ familyId, categoryId, }: GetCategoryB
     const res = await proxyServer.patch<UpdateCategoryProductResponse>(`/families/${familyId}/categories/${categoryId}`, body);
     return res.data;
 };
+
+export const deleteCategoryById = async ({ familyId, categoryId }: GetCategoryByIdParams) => {
+    const res = await proxyServer.delete<void>(`/families/${familyId}/categories/${categoryId}`);
+    return res.data;
+};
