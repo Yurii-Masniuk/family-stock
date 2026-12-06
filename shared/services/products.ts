@@ -20,3 +20,8 @@ export const updateProductById = async ({ familyId, productId, }: GetProductById
     const res = await proxyServer.patch<UpdateProductResponse>(`/families/${familyId}/products/${productId}`, body);
     return res.data;
 };
+
+export const deleteProductById = async ({ familyId, productId }: GetProductByIdParams) => {
+    const res = await proxyServer.delete<void>(`/families/${familyId}/products/${productId}`);
+    return res.data;
+};
