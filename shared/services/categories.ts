@@ -1,4 +1,11 @@
-import { CreateCategoryProduct, CreateCategoryProductResponse, GetCategoriesParams, GetCategoriesResponse } from "@/types/categories";
+import {
+    CreateCategoryProduct,
+    CreateCategoryProductResponse,
+    GetCategoriesParams,
+    GetCategoriesResponse,
+    GetCategoryParams,
+    GetCategoryResponse
+} from "@/types/categories";
 import { proxyServer } from "./server-config";
 
 export const getCategories = async (familyId: string, params?: GetCategoriesParams) => {
@@ -8,5 +15,10 @@ export const getCategories = async (familyId: string, params?: GetCategoriesPara
 
 export const createCategory = async (familyId: string, body: CreateCategoryProduct) => {
     const res = await proxyServer.post<CreateCategoryProductResponse>(`/families/${familyId}/categories`, body);
+    return res.data;
+};
+
+export const getCategoryById = async ({ familyId, categoryId }: GetCategoryParams) => {
+    const res = await proxyServer.get<GetCategoryResponse>(`/families/${familyId}/categories/${categoryId}`);
     return res.data;
 };

@@ -25,3 +25,12 @@ export interface CreateCategoryProduct {
 export interface CreateCategoryProductResponse {
   data: Category;
 };
+
+export interface GetCategoryParams {
+  familyId: string;
+  categoryId: string;
+};
+
+export interface GetCategoryResponse {
+  data: Category;
+};
