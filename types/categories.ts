@@ -6,7 +6,7 @@ export interface Category {
     updatedAt: string;
     familyId: string;
     name: string;
-}
+};
 
 export interface GetCategoriesParams {
     page?: number;
