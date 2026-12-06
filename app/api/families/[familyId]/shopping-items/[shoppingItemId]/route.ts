@@ -48,3 +48,24 @@ export const PATCH = async (req: NextRequest, { params }: IdParams) => {
         );
     };
 };
+
+export const DELETE = async (req: NextRequest, { params }: IdParams) => {
+    try {
+        const cookieStore = await cookies();
+        const { familyId, shoppingItemId } = await params;
+        const csrfToken = req.headers.get('x-csrf-token');
+        await globalServer.delete(`/families/${familyId}/shopping-items/${shoppingItemId}`, {
+            headers: {
+                Cookie: cookieStore.toString(),
+                ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}),
+            },
+        });
+        return new NextResponse(null, { status: 204 });
+    } catch (error) {
+        const err = error as AxiosError<ApiErrorResponse>;
+        return NextResponse.json(
+            { error: err.response?.data.error?.message || err.message || "Не вдалося видалити список", },
+            { status: err.response?.status || 500 },
+        );
+    };
+};
