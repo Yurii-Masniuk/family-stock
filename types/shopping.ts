@@ -35,3 +35,23 @@ export interface CreateShoppingItem {
 export interface CreateShoppingItemResponse {
   data: ShoppingItem;
 };
+
+export interface GetShoppingItemByIdParams {
+  familyId: string;
+  shoppingItemId: string;
+};
+
+export interface GetShoppingItemByIdResponse {
+  data: ShoppingItem;
+};
+
+export interface UpdateShoppingItemPayload {
+    productId?: string;
+    quantity?: number;
+    notes?: string;
+    assignedTo?: string | null;
+};
+
+export interface UpdateShoppingItemResponse {
+  data: ShoppingItem;
+};
