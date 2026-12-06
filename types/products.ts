@@ -7,7 +7,7 @@ export interface Product {
     familyId: string;
     name: string;
     unit: string;
-    categoryId: string;
+    categoryId?: string | null;
     isPopular: boolean;
 };
 
@@ -21,4 +21,24 @@ export interface GetProductsParams {
 export interface GetProductsResponse {
     data: Product[];
     pagination: Pagination;
+};
+
+export interface CreateProduct {
+    name: string;
+    unit: string;
+    categoryId?: string | null;
+    isPopular?: boolean;
+};
+
+export interface CreateProductResponse {
+  data: Product;
+};
+
+export interface GetProductByIdParams {
+  familyId: string;
+  productId: string;
+};
+
+export interface GetProductByIdResponse {
+  data: Product;
 };
