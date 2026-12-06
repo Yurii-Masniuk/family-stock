@@ -17,3 +17,11 @@ export interface GetCategoriesResponse {
     data: Category[];
     pagination: Pagination;
 };
+
+export interface CreateCategoryProduct {
+  name: string;
+};
+
+export interface CreateCategoryProductResponse {
+  data: Category;
+};
