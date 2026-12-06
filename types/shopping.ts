@@ -55,3 +55,11 @@ export interface UpdateShoppingItemPayload {
 export interface UpdateShoppingItemResponse {
   data: ShoppingItem;
 };
+
+export interface UpdateShoppingItemPurchaseParams {
+    purchased: boolean;
+};
+
+export interface UpdateShoppingItemPurchaseResponse {
+  data: ShoppingItem;
+};

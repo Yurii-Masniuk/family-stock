@@ -1,4 +1,4 @@
-import { CreateShoppingItem, CreateShoppingItemResponse, GetShoppingItemByIdParams, GetShoppingItemByIdResponse, GetShoppingItemsParams, GetShoppingItemsResponse, UpdateShoppingItemPayload, UpdateShoppingItemResponse } from "@/types/shopping";
+import { CreateShoppingItem, CreateShoppingItemResponse, GetShoppingItemByIdParams, GetShoppingItemByIdResponse, GetShoppingItemsParams, GetShoppingItemsResponse, UpdateShoppingItemPayload, UpdateShoppingItemPurchaseParams, UpdateShoppingItemPurchaseResponse, UpdateShoppingItemResponse } from "@/types/shopping";
 import { proxyServer } from "./server-config";
 
 export const getShoppingItems = async (familyId: string, params?: GetShoppingItemsParams) => {
@@ -23,5 +23,11 @@ export const updateShoppingItemById = async ({ familyId, shoppingItemId, }: GetS
 
 export const deleteShoppingItemById = async ({ familyId, shoppingItemId }: GetShoppingItemByIdParams) => {
     const res = await proxyServer.delete<void>(`/families/${familyId}/shopping-items/${shoppingItemId}`);
+    return res.data;
+};
+
+export const updateShoppingItemPurchase = async ({ familyId, shoppingItemId, }: GetShoppingItemByIdParams,
+    body: UpdateShoppingItemPurchaseParams) => {
+    const res = await proxyServer.patch<UpdateShoppingItemPurchaseResponse>(`/families/${familyId}/shopping-items/${shoppingItemId}/purchase`, body);
     return res.data;
 };
