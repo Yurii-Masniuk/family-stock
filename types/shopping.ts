@@ -24,3 +24,14 @@ export interface GetShoppingItemsResponse {
     data: ShoppingItem[];
     pagination: Pagination;
 };
+
+export interface CreateShoppingItem {
+    productId: string;
+    quantity: number;
+    notes?: string;
+    assignedTo?: string | null;
+};
+
+export interface CreateShoppingItemResponse {
+  data: ShoppingItem;
+};
