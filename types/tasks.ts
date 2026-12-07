@@ -33,5 +33,14 @@ export interface CreateTaskPayload {
 };
 
 export interface CreateTaskResponse {
-  data: Task;
+    data: Task;
+};
+
+export interface GetTaskByIdParams {
+    familyId: string;
+    taskId: string;
+};
+
+export interface GetTaskByIdResponse {
+    data: Task;
 };
