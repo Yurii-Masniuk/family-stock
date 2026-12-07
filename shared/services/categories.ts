@@ -31,6 +31,6 @@ export const updateCategoryById = async ({ familyId, categoryId, }: GetCategoryB
 };
 
 export const deleteCategoryById = async ({ familyId, categoryId }: GetCategoryByIdParams) => {
-    const res = await proxyServer.delete<void>(`/families/${familyId}/categories/${categoryId}`);
+    const res = await proxyServer.delete<null>(`/families/${familyId}/categories/${categoryId}`);
     return res.data;
 };

@@ -36,7 +36,7 @@ export const updateFamily = async (familyId: string, body: UpdateFamilyPayload) 
 };
 
 export const deleteFamily = async (familyId: string) => {
-    const res = await proxyServer.delete<void>(`/families/${familyId}`);
+    const res = await proxyServer.delete<null>(`/families/${familyId}`);
     return res.data;
 };
 
@@ -51,8 +51,8 @@ export const updateCurrentOwner = async (familyId: string, body: UpdateOwnerPayl
 };
 
 export const removeFamilyMember = async ({familyId, userId}: RemoveMemberParams): Promise<void> => {
-    const res = await proxyServer.delete<void>(`/families/${familyId}/members/${userId}`);
-    return res.data;
+    await proxyServer.delete<null>(`/families/${familyId}/members/${userId}`);
+    
 };
 
 export const createInvitation = async (familyId: string, body: CreateInvitationPayload) => {
