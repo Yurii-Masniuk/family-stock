@@ -20,3 +20,8 @@ export const updateTaskById = async ({ familyId, taskId, }: GetTaskByIdParams, b
     const res = await proxyServer.patch<UpdateTaskResponse>(`/families/${familyId}/tasks/${taskId}`, body);
     return res.data;
 };
+
+export const deleteTaskById = async ({ familyId, taskId }: GetTaskByIdParams) => {
+    const res = await proxyServer.delete<null>(`/families/${familyId}/tasks/${taskId}`);
+    return res.data;
+};
