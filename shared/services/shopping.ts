@@ -22,7 +22,7 @@ export const updateShoppingItemById = async ({ familyId, shoppingItemId, }: GetS
 };
 
 export const deleteShoppingItemById = async ({ familyId, shoppingItemId }: GetShoppingItemByIdParams) => {
-    const res = await proxyServer.delete<void>(`/families/${familyId}/shopping-items/${shoppingItemId}`);
+    const res = await proxyServer.delete<null>(`/families/${familyId}/shopping-items/${shoppingItemId}`);
     return res.data;
 };
 
