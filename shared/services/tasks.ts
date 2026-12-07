@@ -1,4 +1,4 @@
-import { CreateTaskPayload, CreateTaskResponse, GetTaskByIdParams, GetTaskByIdResponse, GetTasksParams, GetTasksResponse } from "@/types/tasks";
+import { CreateTaskPayload, CreateTaskResponse, GetTaskByIdParams, GetTaskByIdResponse, GetTasksParams, GetTasksResponse, UpdateTaskPayload, UpdateTaskResponse } from "@/types/tasks";
 import { proxyServer } from "./server-config";
 
 export const getTasks = async (familyId: string, params?: GetTasksParams) => {
@@ -13,5 +13,10 @@ export const createTask = async (familyId: string, body: CreateTaskPayload) => {
 
 export const getTaskById = async ({ familyId, taskId }: GetTaskByIdParams) => {
     const res = await proxyServer.get<GetTaskByIdResponse>(`/families/${familyId}/tasks/${taskId}`);
+    return res.data;
+};
+
+export const updateTaskById = async ({ familyId, taskId, }: GetTaskByIdParams, body: UpdateTaskPayload) => {
+    const res = await proxyServer.patch<UpdateTaskResponse>(`/families/${familyId}/tasks/${taskId}`, body);
     return res.data;
 };

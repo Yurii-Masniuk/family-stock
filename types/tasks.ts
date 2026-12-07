@@ -44,3 +44,14 @@ export interface GetTaskByIdParams {
 export interface GetTaskByIdResponse {
     data: Task;
 };
+
+export interface UpdateTaskPayload {
+    title?: string;
+    notes?: string;
+    assignedTo?: string | null;
+    dueAt?: string | null;
+};
+
+export interface UpdateTaskResponse {
+  data: Task;
+};
