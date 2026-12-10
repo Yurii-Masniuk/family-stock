@@ -55,3 +55,16 @@ export interface UpdateTaskPayload {
 export interface UpdateTaskResponse {
   data: Task;
 };
+
+export interface UpdateTaskCompletionPayload {
+    completed: boolean;
+};
+
+export interface GetTaskCompletionParams {
+    familyId: string;
+    taskId: string;
+};
+
+export interface UpdateTaskCompletionResponse {
+    data: Task;
+};
