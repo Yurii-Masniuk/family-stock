@@ -1,13 +1,15 @@
+import CreateProduct from '@/features/Products/CreateProduct/components/CreateProduct';
 import css from './page.module.css';
 
-interface PageProps{
-
+interface PageProps {
+  params: Promise<{ familyId: string }>;
 }
 
-const Page = ({}:PageProps) => {
+const Page = async ({ params }: PageProps) => {
+  const { familyId } = await params;
   return (
-    <div className={css['page']}>
-      Create new product
+    <div className={css.page}>
+      <CreateProduct familyId={familyId} />
     </div>
   );
 };

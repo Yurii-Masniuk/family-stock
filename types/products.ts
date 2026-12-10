@@ -23,7 +23,7 @@ export interface GetProductsResponse {
     pagination: Pagination;
 };
 
-export interface CreateProduct {
+export interface CreateProductPayload {
     name: string;
     unit: string;
     categoryId?: string | null;

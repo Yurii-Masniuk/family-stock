@@ -1,4 +1,13 @@
-import { CreateProduct, CreateProductResponse, GetProductByIdParams, GetProductByIdResponse, GetProductsParams, GetProductsResponse, UpdateProductPayload, UpdateProductResponse } from "@/types/products";
+import {
+    CreateProductPayload,
+    CreateProductResponse,
+    GetProductByIdParams,
+    GetProductByIdResponse,
+    GetProductsParams,
+    GetProductsResponse,
+    UpdateProductPayload,
+    UpdateProductResponse
+} from "@/types/products";
 import { proxyServer } from "./server-config";
 
 export const getProducts = async (familyId: string, params?: GetProductsParams) => {
@@ -6,7 +15,7 @@ export const getProducts = async (familyId: string, params?: GetProductsParams) 
     return res.data;
 };
 
-export const createProduct = async (familyId: string, body: CreateProduct) => {
+export const createProduct = async (familyId: string, body: CreateProductPayload) => {
     const res = await proxyServer.post<CreateProductResponse>(`/families/${familyId}/products`, body);
     return res.data;
 };
