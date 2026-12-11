@@ -1,14 +1,16 @@
+import MemberList from '@/features/Members/MemberList/components/MemberList';
 import css from './page.module.css';
 
 interface PageProps{
+  params: Promise<{familyId: string}>
+};
 
-}
-
-const Page = ({ }: PageProps) => {
+const Page = async ({ params }: PageProps) => {
+  const { familyId } = await params;
   
   return (
-    <div className={css['page']}>
-      Members list
+    <div className={css.page}>
+      <MemberList familyId={familyId} />
     </div>
   );
 };

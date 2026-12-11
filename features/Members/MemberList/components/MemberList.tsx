@@ -1,0 +1,125 @@
+'use client';
+
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import css from './MemberList.module.css';
+import { getFamilyById, getMemberProfiles, removeFamilyMember } from '@/shared/services/families';
+import { AxiosError } from 'axios';
+import { ApiErrorResponse, Member } from '@/types/families';
+import MemberItem from '../../MemberItem/components/MemberItem';
+
+interface MemberListProps {
+  familyId: string;
+  currentUserId?: string;
+}
+
+const MemberList = ({ familyId, currentUserId }: MemberListProps) => {
+
+    const queryClient = useQueryClient();
+    
+    const queryFamily = useQuery({
+        queryKey: ['family', familyId],
+        queryFn: () => getFamilyById(familyId),
+        enabled: Boolean(familyId),
+    });
+
+    const queryMembers = useQuery({
+        queryKey: ['members', familyId],
+        queryFn: () => getMemberProfiles(familyId),
+        enabled: Boolean(familyId),
+    });
+
+    const deleteMutation = useMutation({
+        mutationFn: (userId: string) => removeFamilyMember({ familyId, userId }),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['members', familyId] });
+            queryClient.invalidateQueries({ queryKey: ['family', familyId] });
+        },
+    });
+
+    const family = queryFamily.data?.data;
+    const members: Member[] = queryMembers.data?.data ?? family?.members ?? [];
+    const ownerId = family?.ownerId;
+
+    const isLoading = queryFamily.isLoading || queryMembers.isLoading;
+    const error = queryFamily.error || queryMembers.error;
+
+    const isCurrentUserAdmin = Boolean(currentUserId && ownerId && (currentUserId === ownerId));
+
+    const getErrorMessage = (): string | null => {
+
+        if (!error) return null;
+        const err = error as AxiosError<ApiErrorResponse | { error?: string }>;
+        const status = err.response?.status;
+        const responseError = err.response?.data?.error;
+        const errorCode = typeof responseError === 'object' ? responseError?.code : undefined;
+
+        switch (status) {
+            case 400:
+                return 'Некоректний запит. Перевірте введені дані.';
+            case 401:
+                return 'Сесія закінчилася. Будь ласка, увійдіть у систему.';
+            case 403:
+                return errorCode === 'OWNER_REQUIRED'
+                    ? 'Цю дію може виконати лише адміністратор родини.'
+                    : 'У вас недостатньо прав для цієї дії.';
+            case 404:
+                return 'Родину або учасника не знайдено.';
+            case 409:
+                return 'Конфлікт даних: такий запис уже існує.';
+            case 413:
+                return 'Перевищено допустимий розмір даних.';
+            default: {
+                if (status && status >= 500) {
+                    return 'Помилка на сервері. Спробуйте пізніше.';
+                }
+                if (typeof responseError === 'string') return responseError;
+                return (
+                    responseError?.message ||
+                    err.message ||
+                    'Не вдалося завантажити список учасників.'
+                );
+            };
+        };
+    };
+
+    const errMessage = getErrorMessage();
+
+    return (
+        <section className={css.card}>
+            <div className={css.header}>
+                <div>
+                    <h3 className={css.title}>Учасники ({members.length})</h3>
+                    <p className={css.subtitle}>Підключені учасники родини</p>
+                </div>
+            </div>
+
+            {isLoading && <p className={css.stateText}>Завантаження...</p>}
+            {errMessage && <p className={css.errorText}>{errMessage}</p>}
+
+            {!isLoading && !errMessage && members.length > 0 && (
+                <ul className={css.memberList}>
+                    {members.map((el) => (
+                        <MemberItem
+                            key={el._id}
+                            element={el}
+                            isCurrentUser={Boolean(currentUserId && el._id === currentUserId)}
+                            isAdmin={Boolean(ownerId && el._id === ownerId)}
+                            canManage={isCurrentUserAdmin}
+                            onDelete={(userId) => deleteMutation.mutate(userId)}
+                            isDeleting={
+                                deleteMutation.isPending &&
+                                deleteMutation.variables === el._id
+                            }
+                        />
+                    ))}
+                </ul>
+            )}
+
+            {!isLoading && !errMessage && members.length === 0 && (
+                <p className={css.stateText}>Учасників ще немає</p>
+            )}
+        </section>
+    );
+};
+
+export default MemberList;
