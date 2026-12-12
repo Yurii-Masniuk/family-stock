@@ -1,0 +1,197 @@
+.card {
+    background-color: var(--bg-surface, #ffffff);
+    padding: 18px 16px;
+    border-radius: 20px;
+    border: 1px solid var(--border-color, #e2e8f0);
+    box-shadow: var(--shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.05));
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.headerIcon {
+    color: var(--color-primary, #058B8C);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-main, #1e293b);
+    line-height: 1.25;
+}
+
+.controlsRow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.selectLabel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+}
+
+.labelText {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary, #64748b);
+}
+
+.select {
+    padding: 9px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-main, #1e293b);
+    background-color: var(--bg-app, #f8fafc);
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: 12px;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.select:focus {
+    background-color: #ffffff;
+    border-color: var(--color-primary, #058B8C);
+    box-shadow: 0 0 0 3px rgba(5, 139, 140, 0.15);
+}
+
+.select:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.inviteBtn {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 14px;
+    background-color: var(--color-primary, #058B8C);
+    color: var(--text-on-primary, #ffffff);
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 2px 6px rgba(5, 139, 140, 0.25);
+    transition: background-color 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+}
+
+.inviteBtn:hover:not(:disabled) {
+    background-color: var(--color-primary-hover, #047374);
+}
+
+.inviteBtn:active:not(:disabled) {
+    transform: scale(0.99);
+}
+
+.inviteBtn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.errorText {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background-color: var(--color-danger-bg, #fef2f2);
+    color: var(--color-danger, #ef4444);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.resultBox {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 14px;
+    background-color: var(--color-primary-light, #E6F5F5);
+    border: 1px solid rgba(5, 139, 140, 0.2);
+}
+
+.linkRow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.linkInput {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-main, #1e293b);
+    background-color: #ffffff;
+    border: 1px solid rgba(5, 139, 140, 0.25);
+    border-radius: 10px;
+    outline: none;
+}
+
+.copyBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background-color: var(--color-primary, #058B8C);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background-color 0.15s ease;
+}
+
+.copyBtn:hover {
+    background-color: var(--color-primary-hover, #047374);
+}
+
+.copyBtnSuccess {
+    background-color: #16a34a;
+}
+
+.copyBtnSuccess:hover {
+    background-color: #15803d;
+}
+
+.metaRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.expireText {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--color-primary-hover, #047374);
+}
+
+.shareBtn {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-primary, #058B8C);
+    text-decoration: underline;
+    padding: 2px 4px;
+}
+
+.shareBtn:hover {
+    color: var(--color-primary-hover, #047374);
+}
