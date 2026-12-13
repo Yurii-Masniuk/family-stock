@@ -1,0 +1,107 @@
+.familyItem {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    border: 1px solid var(--border-color, #e2e8f0);
+    background-color: #ffffff;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.familyItemActive {
+    border-color: var(--color-primary, #058b8c);
+    background-color: var(--color-primary-light, #e6f5f5);
+}
+
+.familyInfo {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    flex: 1;
+}
+
+.familyTitleRow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.familyName {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text-main, #1e293b);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.activePill {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--color-primary, #058b8c);
+    background-color: #ffffff;
+    border: 1px solid rgba(5, 139, 140, 0.25);
+    padding: 2px 8px;
+    border-radius: 9999px;
+    flex-shrink: 0;
+}
+
+.familyMeta {
+    font-size: 12px;
+    color: var(--text-secondary, #64748b);
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.selectBtn {
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    background-color: var(--color-primary, #058b8c);
+    color: #ffffff;
+    flex-shrink: 0;
+    transition: background-color 0.15s ease;
+}
+
+.selectBtn:hover:not(:disabled) {
+    background-color: var(--color-primary-hover, #047374);
+}
+
+.selectBtnCurrent,
+.selectBtnCurrent:disabled {
+    background-color: #ffffff;
+    color: var(--color-primary, #058b8c);
+    border: 1px solid rgba(5, 139, 140, 0.35);
+    cursor: default;
+}
+
+.deleteBtn {
+    color: #cbd5e1;
+    padding: 6px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.deleteBtn:hover:not(:disabled) {
+    color: var(--color-danger, #ef4444);
+    background-color: var(--color-danger-bg, #fef2f2);
+}
+
+.deleteBtn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
