@@ -1,0 +1,48 @@
+.scrollContainer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 2px 2px 8px;
+    scrollbar-width: thin;
+    scrollbar-color: #94a3b8 transparent;
+    -webkit-overflow-scrolling: touch;
+}
+
+.scrollContainer::-webkit-scrollbar {
+    height: 5px;
+}
+
+.scrollContainer::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.scrollContainer::-webkit-scrollbar-thumb {
+    background-color: #cbd5e1;
+    border-radius: 9999px;
+}
+
+.chip {
+    padding: 7px 15px;
+    border-radius: 9999px;
+    background-color: #ffffff;
+    border: 1px solid var(--border-color, #e2e8f0);
+    color: var(--text-secondary, #475569);
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.chip:hover {
+    border-color: #99f6e4;
+    color: var(--color-primary, #058B8C);
+}
+
+.chipActive,
+.chipActive:hover {
+    background-color: var(--color-primary, #058B8C);
+    border-color: var(--color-primary, #058B8C);
+    color: #ffffff;
+}
