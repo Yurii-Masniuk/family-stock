@@ -16,7 +16,7 @@
     display: flex;
     justify-content: space-around;
     align-items: center;
-    padding: 0 12px;
+    padding: 0 8px;
 }
 
 .navItem {
@@ -26,10 +26,11 @@
     justify-content: center;
     gap: 4px;
     color: #94a3b8;
-    padding: 4px 16px;
+    padding: 4px 10px;
     border-radius: 12px;
     transition: color 0.2s ease;
     text-decoration: none;
+    min-width: 0;
 }
 
 .navItem:hover {
@@ -52,7 +53,6 @@
     line-height: 1.1;
 }
 
-/* Активний стан вкладки (RAL 5018 як в оригіналі) */
 .navItem.active,
 .navItem.active:hover,
 .navItem.active:focus-visible {
