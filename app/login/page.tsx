@@ -1,13 +1,10 @@
-import css from './Page.module.css';
+import Login from '@/features/Auth/Login/components/Login';
+import css from './page.module.css';
 
-interface PageProps{
-
-}
-
-const Page = ({}:PageProps) => {
+const Page = () => {
   return (
     <div className={css['page']}>
-      Page
+      <Login/>
     </div>
   );
 };

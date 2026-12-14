@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import "./globals.css";
 import TanStackProvider from "@/shared/providers/TanStackProvider";
-// import AuthProvider from "@/shared/providers/AuthProvider";
+import AuthProvider from "@/shared/providers/AuthProvider";
 import Footer from "@/features/Footer/components/Footer";
 import Header from "@/features/Header/components/Header";
 
@@ -19,11 +19,11 @@ export default function RootLayout({
     <html lang="en">
       <body>
         <TanStackProvider>
-          {/* <AuthProvider> */}
+          <AuthProvider>
             <Header/>
             <main>{children}</main>
             <Footer/>
-          {/* </AuthProvider> */}
+          </AuthProvider>
         </TanStackProvider>
       </body>
     </html>
