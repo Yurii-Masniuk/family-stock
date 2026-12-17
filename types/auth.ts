@@ -5,10 +5,10 @@ export interface User {
   picture: string | null;
   createdAt: string;
   updatedAt: string;
-}
+};
 
 export interface LoginResult {
   user: User;
   csrfToken: string;
   expiresAt: string;
-}
+};
