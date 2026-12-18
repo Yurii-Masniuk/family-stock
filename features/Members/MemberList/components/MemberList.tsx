@@ -51,7 +51,7 @@ const MemberList = ({ familyId, currentUserId }: MemberListProps) => {
     const error = queryFamily.error || queryMembers.error || deleteMutation.error;
 
     const isCurrentUserAdmin = Boolean(
-        currentUserId && ownerId && currentUserId === ownerId
+        currentUserId && ownerId && String(currentUserId) === String(ownerId)
     );
 
     const getErrorMessage = (): string | null => {
@@ -121,8 +121,12 @@ const MemberList = ({ familyId, currentUserId }: MemberListProps) => {
                         <MemberItem
                             key={el._id}
                             element={el}
-                            isCurrentUser={Boolean(currentUserId && el._id === currentUserId)}
-                            isAdmin={Boolean(ownerId && el._id === ownerId)}
+                            isCurrentUser={Boolean(
+                                currentUserId && String(el._id) === String(currentUserId)
+                            )}
+                            isAdmin={Boolean(
+                                ownerId && String(el._id) === String(ownerId)
+                            )}
                             canManage={isCurrentUserAdmin}
                             onDelete={(userId) => deleteMutation.mutate(userId)}
                             isDeleting={

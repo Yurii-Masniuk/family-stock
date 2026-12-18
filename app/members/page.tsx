@@ -9,8 +9,11 @@ import MemberList from '@/features/Members/MemberList/components/MemberList';
 import InviteMember from '@/features/Invitation/components/InviteMember';
 import { ACTIVE_FAMILY_STORAGE_KEY } from '@/features/MyFamilies/FamilyList/components/FamilyList';
 import css from './page.module.css';
+import { useAuthStore } from '@/shared/stores/auth';
 
 const Page = () => {
+  const currentUserId = useAuthStore((s) => s.user?._id);
+  
   const { data: familiesRes, isLoading, error } = useQuery({
     queryKey: ['families'],
     queryFn: () => getFamilies({ limit: 50 }),
@@ -66,8 +69,8 @@ const Page = () => {
 
   return (
     <div className={css.page}>
-      <MemberList familyId={activeFamilyId} />
-      <InviteMember familyId={activeFamilyId} />
+      <MemberList familyId={activeFamilyId} currentUserId={currentUserId} />
+      <InviteMember familyId={activeFamilyId} currentUserId={currentUserId} />
     </div>
   );
 };
