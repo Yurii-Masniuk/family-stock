@@ -1,13 +1,13 @@
 'use client';
 
-
 import { useEffect } from 'react';
 import { useAuthStore } from '../stores/auth';
 import { getMe } from '../services/googleAuth';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 
 const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const router = useRouter();
+    const pathname = usePathname();
     const isAuth = useAuthStore((s) => s.isAuth);
     const setUser = useAuthStore((s) => s.setUser);
     const clearUser = useAuthStore((s) => s.clearUser);
@@ -18,14 +18,18 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             try {
                 const user = await getMe();
                 setUser(user);
-                router.push('/');
+                if (pathname === '/login') {
+                    router.replace('/');
+                }
             } catch {
                 clearUser();
-                router.push('/login');
+                if (pathname !== '/login') {
+                    router.replace('/login');
+                }
             };
         };
         fetchData();
-    }, []);
+    }, [isAuth, pathname, router, setUser, clearUser]);
 
     return children;
 };
