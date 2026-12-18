@@ -122,7 +122,8 @@
 }
 
 .addBtn:disabled {
-    background-color: #8cc9ca;
+    background-color: var(--color-primary, #058b8c);
+    opacity: 0.55;
     cursor: not-allowed;
 }
 
