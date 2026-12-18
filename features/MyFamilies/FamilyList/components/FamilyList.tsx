@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { deleteFamily, getFamilies } from '@/shared/services/families';
+import { deleteFamily, getFamilies, updateFamily, } from '@/shared/services/families';
 import { ApiErrorResponse, Family } from '@/types/families';
 import FamilyItem from '../../FamilyItem/components/FamilyItem';
 import css from './FamilyList.module.css';
@@ -20,15 +20,28 @@ const getInitialStoredFamilyId = (): string | null => {
 };
 
 const FamilyList = () => {
-
   const queryClient = useQueryClient();
-  const [storedFamilyId, setStoredFamilyId] = useState<string | null>(getInitialStoredFamilyId);
+  const [storedFamilyId, setStoredFamilyId] = useState<string | null>(
+    getInitialStoredFamilyId
+  );
   const [selectionNotice, setSelectionNotice] = useState<string | null>(null);
 
   const familiesQuery = useQuery({
     queryKey: ['families'],
     queryFn: () => getFamilies({ limit: 50 }),
     retry: false,
+  });
+
+  const renameMutation = useMutation({
+    mutationFn: ({ familyId, name }: { familyId: string; name: string }) =>
+      updateFamily(familyId, { name }),
+    onSuccess: (updatedRes) => {
+      const updatedName = updatedRes?.data?.name;
+      if (updatedName) {
+        setSelectionNotice(`Назву родини оновлено: «${updatedName}»`);
+      }
+      queryClient.invalidateQueries({ queryKey: ['families'] });
+    },
   });
 
   const deleteMutation = useMutation({
@@ -56,10 +69,20 @@ const FamilyList = () => {
 
   const activeFamilyId = useMemo(() => {
     if (families.length === 0) return null;
-    const matched = storedFamilyId ? families.find((fam) => fam._id === storedFamilyId) : undefined;
+    const matched = storedFamilyId
+      ? families.find((fam) => fam._id === storedFamilyId)
+      : undefined;
     return matched?._id ?? families[0]._id;
-  },
-    [families, storedFamilyId]);
+  }, [families, storedFamilyId]);
+
+  const sortedFamilies: Family[] = useMemo(() => {
+    if (!activeFamilyId) return families;
+    return [...families].sort((a, b) => {
+      if (a._id === activeFamilyId) return -1;
+      if (b._id === activeFamilyId) return 1;
+      return 0;
+    });
+  }, [families, activeFamilyId]);
 
   const handleSelectFamily = (family: Family) => {
     setStoredFamilyId(family._id);
@@ -74,7 +97,8 @@ const FamilyList = () => {
     queryClient.invalidateQueries({ queryKey: ['families'] });
   };
 
-  const error = familiesQuery.error || deleteMutation.error;
+  
+  const error = familiesQuery.error || renameMutation.error || deleteMutation.error;
 
   const getErrorMessage = (): string | null => {
     if (!error) return null;
@@ -86,7 +110,7 @@ const FamilyList = () => {
 
     switch (status) {
       case 400:
-        return 'Некоректний запит. Перевірте введені дані.';
+        return 'Некоректні дані. Перевірте назву родини.';
       case 401:
         return 'Сесія закінчилася. Будь ласка, увійдіть у систему.';
       case 403:
@@ -96,9 +120,7 @@ const FamilyList = () => {
       case 404:
         return 'Родину не знайдено.';
       case 409:
-        return 'Конфлікт даних: такий запис уже існує.';
-      case 413:
-        return 'Перевищено допустимий розмір даних.';
+        return 'Родина з такою назвою вже існує.';
       default: {
         if (status && status >= 500) {
           return 'Помилка на сервері. Спробуйте пізніше.';
@@ -107,7 +129,7 @@ const FamilyList = () => {
         return (
           responseError?.message ||
           err.message ||
-          'Не вдалося завантажити список родин.'
+          'Не вдалося виконати операцію зі списком родин.'
         );
       }
     }
@@ -142,15 +164,20 @@ const FamilyList = () => {
         </p>
       )}
 
-      {!familiesQuery.isLoading && !errMessage && families.length > 0 && (
+       {!familiesQuery.isLoading && !errMessage && sortedFamilies.length > 0 && (
         <ul className={css.familyList}>
-          {families.map((family) => (
+          {sortedFamilies.map((family) => (
             <FamilyItem
               key={family._id}
               family={family}
               isSelected={family._id === activeFamilyId}
               onSelect={handleSelectFamily}
+              onRename={(familyId, name) => renameMutation.mutate({ familyId, name })}
               onDelete={(familyId) => deleteMutation.mutate(familyId)}
+              isRenaming={
+                renameMutation.isPending &&
+                renameMutation.variables?.familyId === family._id
+              }
               isDeleting={
                 deleteMutation.isPending &&
                 deleteMutation.variables === family._id
@@ -160,7 +187,7 @@ const FamilyList = () => {
         </ul>
       )}
 
-      {!familiesQuery.isLoading && !errMessage && families.length === 0 && (
+      {!familiesQuery.isLoading && !errMessage && sortedFamilies.length === 0 && (
         <p className={css.stateText}>
           У вас поки немає родин. Створіть першу родину нижче.
         </p>

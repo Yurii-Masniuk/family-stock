@@ -25,6 +25,7 @@ const MemberItem = ({
     return (
         <li className={css.memberItem}>
             <div className={css.avatar}> {element.picture
+                /* eslint-disable-next-line @next/next/no-img-element */
                 ? (<img src={element.picture} alt={element.name} className={css.avatarImg} referrerPolicy="no-referrer" />)
                 : (<span className={css.avatarFallback}>{initial}</span>)}
             </div>
