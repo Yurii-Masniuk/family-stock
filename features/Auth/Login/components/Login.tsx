@@ -11,7 +11,7 @@ import Script from 'next/script';
 
 interface GoogleCredentialResponse {
   credential?: string;
-}
+};
 
 interface GoogleAccountsWindow {
   google?: {
@@ -35,7 +35,7 @@ interface GoogleAccountsWindow {
       };
     };
   };
-}
+};
 
 const Login = () => {
   const router = useRouter();
@@ -60,7 +60,7 @@ const Login = () => {
       if (!response.credential) {
         setErrMessage('Google не повернув токен авторизації.');
         return;
-      }
+      };
 
       setErrMessage(null);
       setIsLoading(true);
@@ -89,7 +89,7 @@ const Login = () => {
         }
       } finally {
         setIsLoading(false);
-      }
+      };
     };
 
     win.google.accounts.id.initialize({
@@ -114,7 +114,7 @@ const Login = () => {
   return (
     <section className={css.card}>
       <Script
-        src="https://accounts.google.com/gsi/client"
+        src="https://accounts.google.com/gsi/client?hl=uk"
         strategy="afterInteractive"
         onLoad={() => setIsScriptLoaded(true)}
         onError={() =>
