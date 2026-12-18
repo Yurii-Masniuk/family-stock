@@ -24,7 +24,10 @@ const MemberItem = ({
 
     return (
         <li className={css.memberItem}>
-            element.picture ? () : ({initial})
+            <div className={css.avatar}> {element.picture
+                ? (<img src={element.picture} alt={element.name} className={css.avatarImg} referrerPolicy="no-referrer" />)
+                : (<span className={css.avatarFallback}>{initial}</span>)}
+            </div>
 
             <div className={css.info}>
                 <div className={css.nameRow}>

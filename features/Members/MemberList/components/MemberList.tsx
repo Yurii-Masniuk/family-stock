@@ -1,31 +1,36 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import css from './MemberList.module.css';
-import { getFamilyById, getMemberProfiles, removeFamilyMember } from '@/shared/services/families';
 import { AxiosError } from 'axios';
+import {
+  getFamilyById,
+  getMemberProfiles,
+  removeFamilyMember,
+} from '@/shared/services/families';
 import { ApiErrorResponse, Member } from '@/types/families';
 import MemberItem from '../../MemberItem/components/MemberItem';
+import css from './MemberList.module.css';
 
 interface MemberListProps {
   familyId: string;
   currentUserId?: string;
-}
+};
 
 const MemberList = ({ familyId, currentUserId }: MemberListProps) => {
-
     const queryClient = useQueryClient();
-    
+
     const queryFamily = useQuery({
         queryKey: ['family', familyId],
         queryFn: () => getFamilyById(familyId),
         enabled: Boolean(familyId),
+        retry: false,
     });
 
     const queryMembers = useQuery({
         queryKey: ['members', familyId],
         queryFn: () => getMemberProfiles(familyId),
         enabled: Boolean(familyId),
+        retry: false,
     });
 
     const deleteMutation = useMutation({
@@ -37,21 +42,30 @@ const MemberList = ({ familyId, currentUserId }: MemberListProps) => {
     });
 
     const family = queryFamily.data?.data;
-    const members: Member[] = queryMembers.data?.data ?? family?.members ?? [];
+    const members: Member[] = Array.isArray(queryMembers.data?.data)
+        ? queryMembers.data.data
+        : [];
     const ownerId = family?.ownerId;
 
     const isLoading = queryFamily.isLoading || queryMembers.isLoading;
-    const error = queryFamily.error || queryMembers.error;
+    const error = queryFamily.error || queryMembers.error || deleteMutation.error;
 
-    const isCurrentUserAdmin = Boolean(currentUserId && ownerId && (currentUserId === ownerId));
+    const isCurrentUserAdmin = Boolean(
+        currentUserId && ownerId && currentUserId === ownerId
+    );
 
     const getErrorMessage = (): string | null => {
-
         if (!error) return null;
-        const err = error as AxiosError<ApiErrorResponse | { error?: string }>;
+        const err = error as AxiosError<ApiErrorResponse | { error?: string; message?: string }>;
         const status = err.response?.status;
-        const responseError = err.response?.data?.error;
-        const errorCode = typeof responseError === 'object' ? responseError?.code : undefined;
+        const responseData = err.response?.data;
+        const responseError = responseData?.error;
+        const directMessage =
+            responseData && 'message' in responseData
+                ? responseData.message
+                : undefined;
+        const errorCode =
+            typeof responseError === 'object' ? responseError?.code : undefined;
 
         switch (status) {
             case 400:
@@ -75,11 +89,12 @@ const MemberList = ({ familyId, currentUserId }: MemberListProps) => {
                 if (typeof responseError === 'string') return responseError;
                 return (
                     responseError?.message ||
+                    directMessage ||
                     err.message ||
                     'Не вдалося завантажити список учасників.'
                 );
-            };
-        };
+            }
+        }
     };
 
     const errMessage = getErrorMessage();
@@ -94,7 +109,11 @@ const MemberList = ({ familyId, currentUserId }: MemberListProps) => {
             </div>
 
             {isLoading && <p className={css.stateText}>Завантаження...</p>}
-            {errMessage && <p className={css.errorText}>{errMessage}</p>}
+            {errMessage && (
+                <p className={css.errorText} role="alert">
+                    {errMessage}
+                </p>
+            )}
 
             {!isLoading && !errMessage && members.length > 0 && (
                 <ul className={css.memberList}>

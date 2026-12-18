@@ -5,14 +5,14 @@ import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 
 interface IdParams {
-    params: Promise<{id: string}>,
+    params: Promise<{familyId: string}>,
 };
 
 export const GET = async (req: NextRequest, { params }: IdParams) => {
     try {
         const cookieStore = await cookies();
-        const { id } = await params;
-        const res = await globalServer.get(`/families/${id}/members`, {
+        const { familyId } = await params;
+        const res = await globalServer.get(`/families/${familyId}/members`, {
             headers: {
                 Cookie: cookieStore.toString(),
             },

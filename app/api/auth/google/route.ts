@@ -30,12 +30,6 @@ export const POST = async (req: NextRequest) => {
         return response;
     } catch (error) {
         const err = error as AxiosError<ApiErrorResponse>;
-
-        console.error("AUTH GOOGLE ERROR:", {
-            status: err.response?.status,
-            data: err.response?.data,
-            message: err.message,
-        });
         
         return NextResponse.json(
             {
