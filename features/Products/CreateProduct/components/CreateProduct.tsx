@@ -1,10 +1,9 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import css from './CreateProduct.module.css';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createProduct } from '@/shared/services/products';
-import { getCategories } from '@/shared/services/categories';
+import { createCategory, getCategories } from '@/shared/services/categories';
 import { CreateProductPayload } from '@/types/products';
 import { AxiosError } from 'axios';
 import { ApiErrorResponse } from '@/types/families';
@@ -14,29 +13,62 @@ interface CreateProductProps{
   familyId: string,
 };
 
-
 const CreateProduct = ({familyId}: CreateProductProps) => {
-  const router = useRouter();
   const queryClient = useQueryClient();
+
   const [name, setName] = useState('');
+  const [categoryId, setCategoryId] = useState('');
+  const [unit, setUnit] = useState('шт');
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
+  const [isAddingCategory, setIsAddingCategory] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState('');
 
   const { data: categoriesResponse, isLoading: isCategoriesLoading } = useQuery({
     queryKey: ['categories', familyId],
-    queryFn: () => getCategories(familyId),
+    queryFn: () => getCategories(familyId, { limit: 100 }),
     enabled: Boolean(familyId),
   });
 
   const categories = categoriesResponse?.data ?? [];
 
-  const mutation = useMutation({
-    mutationFn: (body: CreateProductPayload) => createProduct(familyId, body),
-    onSuccess: () => {
-      setName('');
-      queryClient.invalidateQueries({ queryKey: ['products', familyId] });
-      router.push(`/families/${familyId}/products`);
-      router.refresh();
+  const createCategoryMutation = useMutation({
+    mutationFn: (categoryName: string) =>
+      createCategory(familyId, { name: categoryName }),
+    onSuccess: (res) => {
+      const created = res?.data;
+      setNewCategoryName('');
+      setIsAddingCategory(false);
+      queryClient.invalidateQueries({ queryKey: ['categories', familyId] });
+      if (created?._id) {
+        setCategoryId(created._id);
+      }
+      setSuccessMessage(
+        created?.name ? `Категорію «${created.name}» створено.` : 'Категорію створено.'
+      );
     },
   });
+
+  const mutation = useMutation({
+    mutationFn: (body: CreateProductPayload) => createProduct(familyId, body),
+    onSuccess: (res) => {
+      const createdName = res?.data?.name;
+      setName('');
+      setSuccessMessage(
+        createdName
+          ? `Продукт «${createdName}» додано в базу.`
+          : 'Продукт додано в базу.'
+      );
+      queryClient.invalidateQueries({ queryKey: ['products', familyId] });
+    },
+  });
+
+  const handleCreateCategory = () => {
+    const trimmed = newCategoryName.trim();
+    if (!trimmed || createCategoryMutation.isPending) return;
+    setSuccessMessage(null);
+    createCategoryMutation.mutate(trimmed);
+  };
 
   const handleSubmit = (formData: FormData) => {
     const rawName = (formData.get('name') as string)?.trim();
@@ -45,6 +77,7 @@ const CreateProduct = ({familyId}: CreateProductProps) => {
 
     if (!rawName) return;
 
+    setSuccessMessage(null);
     const data: CreateProductPayload = {
       name: rawName,
       categoryId: rawCategoryId || null,
@@ -55,13 +88,16 @@ const CreateProduct = ({familyId}: CreateProductProps) => {
   };
 
   const getErrorMessage = () => {
-        if (!mutation.error) return null;
-        const err = mutation.error as AxiosError<ApiErrorResponse>;
-        return err.response?.data?.error?.message || err.message || "Помилка при створенні продукта";
-    };
+    const error = mutation.error || createCategoryMutation.error;
+    if (!error) return null;
+    const err = error as AxiosError<ApiErrorResponse | { error?: string }>;
+    const responseError = err.response?.data?.error;
+    if (typeof responseError === 'string') return responseError;
+    return (responseError?.message || err.message || 'Помилка при виконанні запиту');
+  };
     
   const errMessage = getErrorMessage();
-  const isLoading = mutation.isPending;
+  const isLoading = mutation.isPending || createCategoryMutation.isPending;
   const isFormValid = name.trim().length > 0;
 
   return (
@@ -106,13 +142,30 @@ const CreateProduct = ({familyId}: CreateProductProps) => {
       </label>
 
       <div className={css.row}>
-        <label className={css.field}>
-          <span className={css.label}>Категорія</span>
+        <div className={css.field}>
+          <div className={css.labelRow}>
+            <label htmlFor="product-category" className={css.label}>
+              Категорія
+            </label>
+            <button
+              type="button"
+              className={css.addCategoryToggle}
+              onClick={() => {
+                setIsAddingCategory((prev) => !prev);
+                setNewCategoryName('');
+              }}
+              disabled={isLoading}
+            >
+              {isAddingCategory ? 'Скасувати' : '+ Нова'}
+            </button>
+          </div>
           <select
+            id="product-category"
             name="categoryId"
+            value={categoryId}
+            onChange={(e) => setCategoryId(e.target.value)}
             className={css.select}
             disabled={isCategoriesLoading || isLoading}
-            defaultValue=""
           >
             <option value="">Без категорії</option>
             {categories.map((cat) => (
@@ -121,15 +174,16 @@ const CreateProduct = ({familyId}: CreateProductProps) => {
               </option>
             ))}
           </select>
-        </label>
+        </div>
 
         <label className={css.field}>
           <span className={css.label}>Стандартна од. виміру</span>
           <select
             name="unit"
+            value={unit}
+            onChange={(e) => setUnit(e.target.value)}
             className={css.select}
             disabled={isLoading}
-            defaultValue="шт"
           >
             <option value="шт">шт</option>
             <option value="кг">кг</option>
@@ -140,9 +194,51 @@ const CreateProduct = ({familyId}: CreateProductProps) => {
         </label>
       </div>
 
-      {errMessage && <p className={css.errorText}>{errMessage}</p>}
+      {isAddingCategory && (
+        <div className={css.newCategoryBox}>
+          <input
+            type="text"
+            value={newCategoryName}
+            onChange={(e) => setNewCategoryName(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                handleCreateCategory();
+              }
+            }}
+            placeholder="Назва нової категорії (напр. Молочні)"
+            className={css.input}
+            disabled={createCategoryMutation.isPending}
+            autoFocus
+          />
+          <button
+            type="button"
+            onClick={handleCreateCategory}
+            disabled={!newCategoryName.trim() || createCategoryMutation.isPending}
+            className={css.createCategoryBtn}
+          >
+            {createCategoryMutation.isPending ? '...' : 'Додати'}
+          </button>
+        </div>
+      )}
 
-      <button type="submit" className={css.submitBtn} disabled={isLoading || !isFormValid}>
+      {successMessage && (
+        <p className={css.successText} role="status">
+          {successMessage}
+        </p>
+      )}
+
+      {errMessage && (
+        <p className={css.errorText} role="alert">
+          {errMessage}
+        </p>
+      )}
+
+      <button
+        type="submit"
+        className={css.submitBtn}
+        disabled={isLoading || !isFormValid}
+      >
         <svg
           width="17"
           height="17"
@@ -158,7 +254,7 @@ const CreateProduct = ({familyId}: CreateProductProps) => {
           <path d="M3 12A9 3 0 0 0 21 12" />
         </svg>
         <span>
-          {isLoading ? 'Збереження...' : 'Зберегти в базу продуктів'}
+          {mutation.isPending ? 'Збереження...' : 'Зберегти в базу продуктів'}
         </span>
       </button>
     </form>

@@ -65,6 +65,66 @@
     color: var(--text-secondary, #64748b);
 }
 
+.labelRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.addCategoryToggle {
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--color-primary, #058B8C);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+}
+
+.addCategoryToggle:hover:not(:disabled) {
+    text-decoration: underline;
+}
+
+.addCategoryToggle:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.newCategoryBox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    border-radius: 14px;
+    background-color: var(--color-primary-light, #E6F5F5);
+    border: 1px solid rgba(5, 139, 140, 0.2);
+}
+
+.createCategoryBtn {
+    height: 40px;
+    padding: 0 14px;
+    border-radius: 12px;
+    border: none;
+    background-color: var(--color-primary, #058B8C);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.createCategoryBtn:hover:not(:disabled) {
+    background-color: var(--color-primary-hover, #047374);
+}
+
+.createCategoryBtn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
 .input,
 .select {
     width: 100%;
@@ -108,7 +168,17 @@
     gap: 10px;
 }
 
-/* Текст помилки */
+/* Повідомлення про успіх та помилку */
+.successText {
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background-color: var(--color-primary-light, #E6F5F5);
+    color: var(--color-primary-hover, #047374);
+    font-size: 12px;
+    font-weight: 600;
+}
+
 .errorText {
     margin: 0;
     padding: 8px 12px;
