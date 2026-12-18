@@ -111,7 +111,7 @@ const CreateFamily = () => {
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Наприклад: Дача або Батьки"
+          placeholder="Наприклад: Батьки"
           className={css.input}
           disabled={isLoading}
           aria-label="Назва нової родини"

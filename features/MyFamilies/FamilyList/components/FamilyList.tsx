@@ -52,6 +52,7 @@ const FamilyList = () => {
         try {
           if (typeof window !== 'undefined') {
             window.localStorage.removeItem(ACTIVE_FAMILY_STORAGE_KEY);
+            window.dispatchEvent(new Event('active-family-changed'));
           }
         } catch {
           // Ігноруємо помилку доступу до localStorage
@@ -89,6 +90,7 @@ const FamilyList = () => {
     try {
       if (typeof window !== 'undefined') {
         window.localStorage.setItem(ACTIVE_FAMILY_STORAGE_KEY, family._id);
+        window.dispatchEvent(new Event('active-family-changed'));
       }
     } catch {
       // Ігноруємо помилку доступу до localStorage

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useIsFetching, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getFamilies } from '@/shared/services/families';
 import { getShoppingItems } from '@/shared/services/shopping';
@@ -8,6 +8,7 @@ import css from './Header.module.css';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/shared/stores/auth';
 import { logout } from '@/shared/services/googleAuth';
+import { ACTIVE_FAMILY_STORAGE_KEY } from '@/features/MyFamilies/FamilyList/components/FamilyList';
 
 interface HeaderProps {
   activeCount?: number;
@@ -26,6 +27,15 @@ const getMembersLabel = (count: number): string => {
   return `${count} учасників`;
 };
 
+const getStoredFamilyId = (): string | null => {
+  if (typeof window === 'undefined') return null;
+  try {
+    return window.localStorage.getItem(ACTIVE_FAMILY_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+};
+
 const Header = ({ activeCount, membersCount, onSync }: HeaderProps) => {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -33,6 +43,17 @@ const Header = ({ activeCount, membersCount, onSync }: HeaderProps) => {
   const isAuth = useAuthStore((s) => s.isAuth);
   const clearUser = useAuthStore((s) => s.clearUser);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [storedFamilyId, setStoredFamilyId] = useState<string | null>(getStoredFamilyId);
+  
+  useEffect(() => {
+    const syncStoredId = () => setStoredFamilyId(getStoredFamilyId());
+    window.addEventListener('storage', syncStoredId);
+    window.addEventListener('active-family-changed', syncStoredId);
+    return () => {
+      window.removeEventListener('storage', syncStoredId);
+      window.removeEventListener('active-family-changed', syncStoredId);
+    };
+  }, []);
 
 
   const familiesQuery = useQuery({
@@ -41,7 +62,15 @@ const Header = ({ activeCount, membersCount, onSync }: HeaderProps) => {
     retry: false,
   });
 
-  const activeFamily = familiesQuery.data?.data?.[0];
+  const activeFamily = useMemo(() => {
+    const families = familiesQuery.data?.data ?? [];
+    if (families.length === 0) return undefined;
+    const matched = storedFamilyId
+      ? families.find((fam) => fam._id === storedFamilyId)
+      : undefined;
+    return matched ?? families[0];
+  }, [familiesQuery.data, storedFamilyId]);
+
   const activeFamilyId = activeFamily?._id ?? '';
 
   const shoppingQuery = useQuery({
@@ -55,14 +84,12 @@ const Header = ({ activeCount, membersCount, onSync }: HeaderProps) => {
     if (typeof activeCount === 'number') return activeCount;
     const items = shoppingQuery.data?.data ?? [];
     return items.filter((item) => !item.purchasedAt).length;
-  },
-    [activeCount, shoppingQuery.data]);
+  }, [activeCount, shoppingQuery.data]);
 
   const computedMembersCount = useMemo(() => {
     if (typeof membersCount === 'number') return membersCount;
     return activeFamily?.members?.length ?? 0;
-  },
-    [membersCount, activeFamily]);
+  }, [membersCount, activeFamily]);
 
   const isSyncing =
     familiesQuery.isFetching || shoppingQuery.isFetching || isFetchingCount > 0;
@@ -87,7 +114,7 @@ const Header = ({ activeCount, membersCount, onSync }: HeaderProps) => {
     try {
       await logout();
     } catch {
-      
+      // Навіть якщо сервер повернув помилку сесії, локально очищаємо стан
     } finally {
       clearUser();
       queryClient.clear();
