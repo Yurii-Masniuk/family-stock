@@ -26,21 +26,21 @@ const ProductsList = ({ familyId, selectedCategoryId = null }: ProductsListProps
   
   const queryShopping = useQuery({
     queryKey: ['shoppingItems', familyId],
-    queryFn: () => getShoppingItems(familyId, { limit: 50 }),
+    queryFn: () => getShoppingItems(familyId, { limit: 100 }),
     enabled: Boolean(familyId),
     retry: false,
   });
 
   const queryProducts = useQuery({
     queryKey: ['products', familyId],
-    queryFn: () => getProducts(familyId, { limit: 50 }),
+    queryFn: () => getProducts(familyId, { limit: 100 }),
     enabled: Boolean(familyId),
     retry: false,
   });
 
   const queryCategories = useQuery({
     queryKey: ['categories', familyId],
-    queryFn: () => getCategories(familyId, { limit: 50 }),
+    queryFn: () => getCategories(familyId, { limit: 100 }),
     enabled: Boolean(familyId),
     retry: false,
   });

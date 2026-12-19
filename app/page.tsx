@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { getFamilies } from '@/shared/services/families';
@@ -9,15 +9,49 @@ import QuickAddProduct from '@/features/QuickAddProduct/components/QuickAddProdu
 import CategoryFilter from '@/features/CategoryFilter/components/CategoryFilter';
 import ProductsList from '@/features/Products/ProductsList/components/ProductsList';
 import css from './page.module.css';
+import { ACTIVE_FAMILY_STORAGE_KEY } from '@/features/MyFamilies/FamilyList/components/FamilyList';
+
+const getStoredFamilyId = (): string | null => {
+  if (typeof window === 'undefined') return null;
+  try {
+    return window.localStorage.getItem(ACTIVE_FAMILY_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+};
 
 const Home = () => {
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
+  const [storedFamilyId, setStoredFamilyId] = useState<string | null>(getStoredFamilyId);
+
+  useEffect(() => {
+    const syncStoredId = () => {
+      setStoredFamilyId(getStoredFamilyId());
+      setSelectedCategoryId(null);
+    };
+    syncStoredId();
+    window.addEventListener('storage', syncStoredId);
+    window.addEventListener('active-family-changed', syncStoredId);
+    return () => {
+      window.removeEventListener('storage', syncStoredId);
+      window.removeEventListener('active-family-changed', syncStoredId);
+    };
+  }, []);
 
   const { data: familiesRes, isLoading, error } = useQuery({
     queryKey: ['families'],
     queryFn: () => getFamilies(),
     retry: false,
   });
+
+   const activeFamilyId = useMemo(() => {
+    const families = familiesRes?.data ?? [];
+    if (families.length === 0) return null;
+    const matched = storedFamilyId
+      ? families.find((fam) => fam._id === storedFamilyId)
+      : undefined;
+    return matched?._id ?? families[0]._id;
+  }, [familiesRes, storedFamilyId]);
 
   const getErrorMessage = (): string | null => {
     if (!error) return null;
@@ -52,11 +86,11 @@ const Home = () => {
           err.message ||
           'Не вдалося завантажити дані родини.'
         );
-      };
-    };
+      }
+    }
   };
 
-  if (isLoading) {
+   if (isLoading) {
     return <div className={css.Home}>Завантаження...</div>;
   }
 
@@ -70,25 +104,25 @@ const Home = () => {
         </p>
       </div>
     );
-  };
-
-  const activeFamilyId = familiesRes?.data?.[0]?._id;
+  }
 
   if (!activeFamilyId) {
     return (
       <div className={css.Home}>Спочатку створіть або оберіть родину</div>
     );
-  };
+  }
 
   return (
     <div className={css.Home}>
-      <QuickAddProduct familyId={activeFamilyId} />
+      <QuickAddProduct key={`quick-${activeFamilyId}`} familyId={activeFamilyId} />
       <CategoryFilter
+        key={`cat-${activeFamilyId}`}
         familyId={activeFamilyId}
         selectedCategoryId={selectedCategoryId}
         onSelectCategory={setSelectedCategoryId}
       />
       <ProductsList
+        key={`list-${activeFamilyId}`}
         familyId={activeFamilyId}
         selectedCategoryId={selectedCategoryId}
       />
