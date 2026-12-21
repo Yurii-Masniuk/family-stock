@@ -5,16 +5,16 @@ import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 
 interface IdParams {
-    params: Promise<{id: string}>,
+    params: Promise<{familyId: string}>,
 };
 
 export const PATCH = async (req: NextRequest, { params }: IdParams) => {
     try {
         const cookieStore = await cookies();
-        const { id } = await params;
+        const { familyId } = await params;
         const body = await req.json();
         const csrfToken = req.headers.get('x-csrf-token');
-        const res = await globalServer.patch(`/families/${id}/owner`, body, {
+        const res = await globalServer.patch(`/families/${familyId}/owner`, body, {
             headers: {
                 Cookie: cookieStore.toString(),
                 ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}),
