@@ -40,11 +40,8 @@ const InviteMember = ({ familyId, currentUserId }: InviteMemberProps) => {
         return null;
     };
 
-    const inviteLink = invitation
-        ? invitation.url.startsWith('http')
-            ? invitation.url
-            : `${typeof window !== 'undefined' ? window.location.origin : ''}/invite/${invitation.token}`
-        : '';
+    const inviteLink = process.env.NEXT_PUBLIC_API_ORIGIN + `/join?token=${invitation?.token}`;
+       
 
     const handleCopy = async () => {
         if (!inviteLink) return;
@@ -183,7 +180,7 @@ const InviteMember = ({ familyId, currentUserId }: InviteMemberProps) => {
                     {isLoading
                         ? 'Створення посилання...'
                         : invitation
-                            ? 'Оновити посилання-запрошення'
+                            ? 'Оновити посилання-запрошення!!'
                             : 'Запросити до списку'}
                 </span>
             </button>
