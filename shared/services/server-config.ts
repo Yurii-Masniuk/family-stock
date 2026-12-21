@@ -10,6 +10,6 @@ export const globalServer = axios.create({
 });
 
 export const proxyServer = axios.create({
-    baseURL: `${process.env.NEXT_PUBLIC_API_ORIGIN}`,
+    baseURL: `${process.env.NEXT_PUBLIC_API_ORIGIN}/api`,
     withCredentials: true,
 });
