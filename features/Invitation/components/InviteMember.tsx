@@ -25,7 +25,7 @@ const InviteMember = ({ familyId, currentUserId }: InviteMemberProps) => {
 
     const ownerId = familyResponse?.data?.ownerId;
 
-    const isAdmin = currentUserId ? Boolean(ownerId && currentUserId === ownerId) : true;
+    const isAdmin = currentUserId ? Boolean(ownerId && currentUserId === ownerId) : false;
     // Після підключення Google Auth, змінити на false
 
     const mutation = useMutation({
