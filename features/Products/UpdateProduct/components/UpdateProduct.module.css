@@ -1,0 +1,102 @@
+.updateProduct {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary, #64748b);
+}
+
+.input,
+.select {
+    width: 100%;
+    padding: 9px 11px;
+    font-size: 13.5px;
+    color: var(--text-main, #1e293b);
+    background-color: #ffffff;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: 10px;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.input:focus,
+.select:focus {
+    border-color: var(--color-primary, #058b8c);
+    box-shadow: 0 0 0 3px rgba(5, 139, 140, 0.15);
+}
+
+.input:disabled,
+.select:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.select {
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.stateText {
+    margin: 4px 0;
+    font-size: 12.5px;
+    color: var(--text-secondary, #64748b);
+    text-align: center;
+}
+
+.successText {
+    margin: 0;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background-color: var(--color-primary-light, #e6f5f5);
+    color: var(--color-primary-hover, #047374);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.errorText {
+    margin: 0;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background-color: var(--color-danger-bg, #fef2f2);
+    color: var(--color-danger, #ef4444);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.submitBtn {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background-color: var(--color-primary, #058b8c);
+    color: var(--text-on-primary, #ffffff);
+    font-size: 13.5px;
+    font-weight: 600;
+    transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.submitBtn:hover:not(:disabled) {
+    background-color: var(--color-primary-hover, #047374);
+}
+
+.submitBtn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
