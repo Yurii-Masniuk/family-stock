@@ -21,7 +21,7 @@ export default function RootLayout({
         <TanStackProvider>
           <AuthProvider>
             <Header/>
-            <main>{children}</main>
+            <main className="no-scrollbar">{children}</main>
             <Footer/>
           </AuthProvider>
         </TanStackProvider>
