@@ -36,6 +36,7 @@ const ProductsList = ({ familyId, selectedCategoryId = null }: ProductsListProps
   const ownerId = queryFamily.data?.data?.ownerId;
   const isAdmin = Boolean(currentUserId && ownerId && String(currentUserId) === String(ownerId));
   
+  
   const queryShopping = useQuery({
     queryKey: ['shoppingItems', familyId],
     queryFn: () => getShoppingItems(familyId, { limit: 100 }),
@@ -241,6 +242,12 @@ const ProductsList = ({ familyId, selectedCategoryId = null }: ProductsListProps
               const prevCatId = prevProduct?.categoryId ?? null;
               const showCategoryHeader =
                 index === 0 || currentCatId !== prevCatId;
+              const isAddedByMe = Boolean(
+                currentUserId &&
+                item.addedBy &&
+                String(currentUserId) === String(item.addedBy)
+              );
+              const canDelete = isAdmin || isAddedByMe;
 
               return (
                 <ProductItem
@@ -254,7 +261,7 @@ const ProductsList = ({ familyId, selectedCategoryId = null }: ProductsListProps
                     togglePurchaseMutation.mutate({ shoppingItemId, purchased })
                   }
                   onDelete={
-                    isAdmin
+                    canDelete
                       ? (shoppingItemId) => deleteItemMutation.mutate(shoppingItemId)
                       : undefined
                   }
@@ -331,6 +338,12 @@ const ProductsList = ({ familyId, selectedCategoryId = null }: ProductsListProps
                 const owner = item.addedBy
                   ? membersMap.get(item.addedBy)
                   : undefined;
+                const isAddedByMe = Boolean(
+                  currentUserId &&
+                    item.addedBy &&
+                    String(currentUserId) === String(item.addedBy)
+                );
+                const canDelete = isAdmin || isAddedByMe;
 
                 return (
                   <ProductItem
@@ -347,10 +360,10 @@ const ProductsList = ({ familyId, selectedCategoryId = null }: ProductsListProps
                       })
                     }
                     onDelete={
-                      isAdmin
-                        ? (shoppingItemId) => deleteItemMutation.mutate(shoppingItemId)
-                        : undefined
-                    }
+                    canDelete
+                      ? (shoppingItemId) => deleteItemMutation.mutate(shoppingItemId)
+                      : undefined
+                  }
                     isUpdating={
                       togglePurchaseMutation.isPending &&
                       togglePurchaseMutation.variables?.shoppingItemId ===
