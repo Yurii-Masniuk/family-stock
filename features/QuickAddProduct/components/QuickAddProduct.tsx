@@ -216,14 +216,16 @@ const QuickAddProduct = ({ familyId }: QuickAddProductProps) => {
                     <span className={css.qtyLabel}>К-сть:</span>
                     <input
                         type="number"
-                        min="0.1"
-                        step="0.1"
+                        inputMode="decimal"
+                        min={0.1}
+                        step="any"
                         value={quantity}
                         onChange={(e) => setQuantity(e.target.value)}
+                        onFocus={(e) => e.target.select()}
                         className={css.qtyInput}
-                        disabled={isSubmitting}
                         aria-label="Кількість"
                     />
+
                     <select
                         value={unit}
                         onChange={(e) => setUnit(e.target.value)}
