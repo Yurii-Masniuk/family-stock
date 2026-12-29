@@ -8,11 +8,12 @@ import { useMemo, useState } from 'react';
 import { deleteShoppingItemById, getShoppingItems, updateShoppingItemPurchase } from '@/shared/services/shopping';
 import { getProducts } from '@/shared/services/products';
 import { getCategories } from '@/shared/services/categories';
-import { getMemberProfiles } from '@/shared/services/families';
+import { getFamilyById, getMemberProfiles } from '@/shared/services/families';
 import { Product } from '@/types/products';
 import { Category } from '@/types/categories';
 import { ApiErrorResponse, Member } from '@/types/families';
 import { ShoppingItem } from '@/types/shopping';
+import { useAuthStore } from '@/shared/stores/auth';
 
 interface ProductsListProps {
   familyId: string;
@@ -22,7 +23,18 @@ interface ProductsListProps {
 const ProductsList = ({ familyId, selectedCategoryId = null }: ProductsListProps) => {
 
   const queryClient = useQueryClient();
+  const currentUserId = useAuthStore((s) => s.user?._id);
   const [showCompleted, setShowCompleted] = useState(true);
+
+  const queryFamily = useQuery({
+    queryKey: ['family', familyId],
+    queryFn: () => getFamilyById(familyId),
+    enabled: Boolean(familyId),
+    retry: false,
+  });
+
+  const ownerId = queryFamily.data?.data?.ownerId;
+  const isAdmin = Boolean(currentUserId && ownerId && String(currentUserId) === String(ownerId));
   
   const queryShopping = useQuery({
     queryKey: ['shoppingItems', familyId],
@@ -241,8 +253,10 @@ const ProductsList = ({ familyId, selectedCategoryId = null }: ProductsListProps
                   onToggle={(shoppingItemId, purchased) =>
                     togglePurchaseMutation.mutate({ shoppingItemId, purchased })
                   }
-                  onDelete={(shoppingItemId) =>
-                    deleteItemMutation.mutate(shoppingItemId)
+                  onDelete={
+                    isAdmin
+                      ? (shoppingItemId) => deleteItemMutation.mutate(shoppingItemId)
+                      : undefined
                   }
                   isUpdating={
                     togglePurchaseMutation.isPending &&
@@ -287,20 +301,22 @@ const ProductsList = ({ familyId, selectedCategoryId = null }: ProductsListProps
               </svg>
             </button>
 
-            <button
-              type="button"
-              onClick={() =>
-                clearCompletedMutation.mutate(
-                  completedItems.map((el) => el._id)
-                )
-              }
-              disabled={clearCompletedMutation.isPending}
-              className={css.clearBtn}
-            >
-              {clearCompletedMutation.isPending
-                ? 'Очищення...'
-                : 'Очистити куплене'}
-            </button>
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={() =>
+                  clearCompletedMutation.mutate(
+                    completedItems.map((el) => el._id)
+                  )
+                }
+                disabled={clearCompletedMutation.isPending}
+                className={css.clearBtn}
+              >
+                {clearCompletedMutation.isPending
+                  ? 'Очищення...'
+                  : 'Очистити куплене'}
+              </button>
+            )}
           </div>
 
           {showCompleted && (
@@ -330,8 +346,10 @@ const ProductsList = ({ familyId, selectedCategoryId = null }: ProductsListProps
                         purchased,
                       })
                     }
-                    onDelete={(shoppingItemId) =>
-                      deleteItemMutation.mutate(shoppingItemId)
+                    onDelete={
+                      isAdmin
+                        ? (shoppingItemId) => deleteItemMutation.mutate(shoppingItemId)
+                        : undefined
                     }
                     isUpdating={
                       togglePurchaseMutation.isPending &&
