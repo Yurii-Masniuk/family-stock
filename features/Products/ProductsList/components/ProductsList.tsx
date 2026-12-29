@@ -338,6 +338,10 @@ const ProductsList = ({ familyId, selectedCategoryId = null }: ProductsListProps
                 const owner = item.addedBy
                   ? membersMap.get(item.addedBy)
                   : undefined;
+                const itemWithBuyer = item as ShoppingItem & { purchasedBy?: string };
+                const buyer = itemWithBuyer.purchasedBy
+                  ? membersMap.get(itemWithBuyer.purchasedBy)
+                  : owner;
                 
                 return (
                   <ProductItem
@@ -346,6 +350,7 @@ const ProductsList = ({ familyId, selectedCategoryId = null }: ProductsListProps
                     product={product}
                     category={category}
                     owner={owner}
+                    buyer={buyer}
                     showCategoryHeader={false}
                     onToggle={(shoppingItemId, purchased) =>
                       togglePurchaseMutation.mutate({

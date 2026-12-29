@@ -11,6 +11,7 @@ interface ProductItemProps{
     product?: Product;
     category?: Category;
     owner?: Member;
+    buyer?: Member;
     showCategoryHeader?: boolean;
     onToggle: (shoppingItemId: string, purchased: boolean) => void;
     onDelete?: (shoppingItemId: string) => void;
@@ -23,6 +24,7 @@ const ProductItem = ({
     product,
     category,
     owner,
+    buyer,
     showCategoryHeader = false,
     onToggle,
     onDelete,
@@ -34,6 +36,7 @@ const ProductItem = ({
     const productName = product?.name || 'Невідомий продукт';
     const unit = product?.unit || 'шт';
     const categoryName = category?.name || 'Інше';
+    const buyerName = buyer?.name;
 
     return (
         <li className={css.wrapper}>
@@ -74,6 +77,9 @@ const ProductItem = ({
                     <h4 className={css.name}>{productName}</h4>
                     {owner?.name && !isPurchased && (
                         <p className={css.addedBy}>Додав(ла): {owner.name}</p>
+                    )}
+                    {isPurchased && buyerName && (
+                        <p className={css.addedBy}>Купив(ла): {buyerName}</p>
                     )}
                     {item.notes && !isPurchased && (
                         <p className={css.notes}>{item.notes}</p>
