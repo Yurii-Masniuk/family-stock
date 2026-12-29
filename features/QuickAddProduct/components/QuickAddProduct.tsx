@@ -219,9 +219,11 @@ const QuickAddProduct = ({ familyId }: QuickAddProductProps) => {
                         inputMode="decimal"
                         min={0.1}
                         step="any"
+                        placeholder="1"
                         value={quantity}
                         onChange={(e) => setQuantity(e.target.value)}
-                        onFocus={(e) => e.target.select()}
+                        onFocus={() => setQuantity('')}
+                        onBlur={() => { if (!quantity || Number(quantity) <= 0) { setQuantity('1'); } }}
                         className={css.qtyInput}
                         aria-label="Кількість"
                     />
