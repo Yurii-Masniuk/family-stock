@@ -338,13 +338,7 @@ const ProductsList = ({ familyId, selectedCategoryId = null }: ProductsListProps
                 const owner = item.addedBy
                   ? membersMap.get(item.addedBy)
                   : undefined;
-                const isAddedByMe = Boolean(
-                  currentUserId &&
-                    item.addedBy &&
-                    String(currentUserId) === String(item.addedBy)
-                );
-                const canDelete = isAdmin || isAddedByMe;
-
+                
                 return (
                   <ProductItem
                     key={item._id}
@@ -360,10 +354,10 @@ const ProductsList = ({ familyId, selectedCategoryId = null }: ProductsListProps
                       })
                     }
                     onDelete={
-                    canDelete
-                      ? (shoppingItemId) => deleteItemMutation.mutate(shoppingItemId)
-                      : undefined
-                  }
+                      isAdmin
+                        ? (shoppingItemId) => deleteItemMutation.mutate(shoppingItemId)
+                        : undefined
+                    }
                     isUpdating={
                       togglePurchaseMutation.isPending &&
                       togglePurchaseMutation.variables?.shoppingItemId ===
