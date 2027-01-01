@@ -8,7 +8,7 @@ import ProductsCatalog from '@/features/Products/ProductsCatalog/components/Prod
 import css from './page.module.css';
 import { useActiveFamilyId, useFamily } from '@/shared/hooks/useFamily';
 
-const Page = () => {
+const CreateProductPage = () => {
   const currentUserId = useAuthStore((s) => s.user?._id);
   const { isLoading, error } = useFamily();
   const activeFamilyId = useActiveFamilyId();
@@ -54,4 +54,4 @@ const Page = () => {
   );
 };
 
-export default Page;
+export default CreateProductPage;
