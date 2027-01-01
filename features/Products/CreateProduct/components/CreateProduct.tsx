@@ -35,6 +35,8 @@ const CreateProduct = ({ familyId }: CreateProductProps) => {
     queryKey: ['categories', familyId],
     queryFn: () => getCategories(familyId, { limit: 100 }),
     enabled: Boolean(familyId),
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
   });
 
   const categories = categoriesResponse?.data ?? [];

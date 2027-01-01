@@ -225,7 +225,9 @@
 
 .stateText {
     margin: 12px 0 4px;
+    font-family: var(--font-geist-sans, var(--font-sans, system-ui, -apple-system, sans-serif));
     font-size: 13px;
+    font-weight: 400;
     color: var(--text-secondary, #64748b);
     text-align: center;
 }

@@ -16,6 +16,8 @@ export const useFamily = () => {
   const { data: familiesRes, isLoading, error } = useQuery({
     queryKey: ['families'],
     queryFn: () => getFamilies({ limit: 50 }),
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
     retry: false,
   });
   return { familiesRes, isLoading, error };

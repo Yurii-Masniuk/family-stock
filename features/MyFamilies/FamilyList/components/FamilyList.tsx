@@ -1,12 +1,13 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { deleteFamily, getFamilies, updateFamily, } from '@/shared/services/families';
+import { deleteFamily, updateFamily } from '@/shared/services/families';
 import { ApiErrorResponse, Family } from '@/types/families';
 import FamilyItem from '../../FamilyItem/components/FamilyItem';
 import css from './FamilyList.module.css';
+import { useActiveFamilyId, useFamily } from '@/shared/hooks/useFamily';
 
 export const ACTIVE_FAMILY_STORAGE_KEY = 'family_stock_active_family_id';
 
@@ -26,11 +27,8 @@ const FamilyList = () => {
   );
   const [selectionNotice, setSelectionNotice] = useState<string | null>(null);
 
-  const familiesQuery = useQuery({
-    queryKey: ['families'],
-    queryFn: () => getFamilies({ limit: 50 }),
-    retry: false,
-  });
+  const { familiesRes, isLoading, error: familiesError } = useFamily();
+  const activeFamilyId = useActiveFamilyId();
 
   const renameMutation = useMutation({
     mutationFn: ({ familyId, name }: { familyId: string; name: string }) =>
@@ -64,17 +62,9 @@ const FamilyList = () => {
   });
 
   const families: Family[] = useMemo(
-    () => familiesQuery.data?.data ?? [],
-    [familiesQuery.data]
+    () => familiesRes?.data ?? [],
+    [familiesRes]
   );
-
-  const activeFamilyId = useMemo(() => {
-    if (families.length === 0) return null;
-    const matched = storedFamilyId
-      ? families.find((fam) => fam._id === storedFamilyId)
-      : undefined;
-    return matched?._id ?? families[0]._id;
-  }, [families, storedFamilyId]);
 
   const sortedFamilies: Family[] = useMemo(() => {
     if (!activeFamilyId) return families;
@@ -96,11 +86,9 @@ const FamilyList = () => {
       // Ігноруємо помилку доступу до localStorage
     }
     setSelectionNotice(`Активною родиною обрано: «${family.name}»`);
-    queryClient.invalidateQueries({ queryKey: ['families'] });
   };
 
-  
-  const error = familiesQuery.error || renameMutation.error || deleteMutation.error;
+  const error = familiesError || renameMutation.error || deleteMutation.error;
 
   const getErrorMessage = (): string | null => {
     if (!error) return null;
@@ -156,7 +144,7 @@ const FamilyList = () => {
         </p>
       )}
 
-      {familiesQuery.isLoading && (
+      {isLoading && (
         <p className={css.stateText}>Завантаження...</p>
       )}
 
@@ -166,7 +154,7 @@ const FamilyList = () => {
         </p>
       )}
 
-       {!familiesQuery.isLoading && !errMessage && sortedFamilies.length > 0 && (
+      {!isLoading && !errMessage && sortedFamilies.length > 0 && (
         <ul className={css.familyList}>
           {sortedFamilies.map((family) => (
             <FamilyItem
@@ -189,7 +177,7 @@ const FamilyList = () => {
         </ul>
       )}
 
-      {!familiesQuery.isLoading && !errMessage && sortedFamilies.length === 0 && (
+      {!isLoading && !errMessage && sortedFamilies.length === 0 && (
         <p className={css.stateText}>
           У вас поки немає родин. Створіть першу родину нижче.
         </p>

@@ -10,50 +10,28 @@ import CategoryFilter from '@/features/CategoryFilter/components/CategoryFilter'
 import ProductsList from '@/features/Products/ProductsList/components/ProductsList';
 import css from './page.module.css';
 import { ACTIVE_FAMILY_STORAGE_KEY } from '@/features/MyFamilies/FamilyList/components/FamilyList';
+import { useActiveFamilyId, useFamily } from '@/shared/hooks/useFamily';
 
-const getStoredFamilyId = (): string | null => {
-  if (typeof window === 'undefined') return null;
-  try {
-    return window.localStorage.getItem(ACTIVE_FAMILY_STORAGE_KEY);
-  } catch {
-    return null;
-  }
-};
 
 const PageMainClientPage = () => {
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
-  const [storedFamilyId, setStoredFamilyId] = useState<string | null>(getStoredFamilyId);
+    const { isLoading, error } = useFamily();
+  const activeFamilyId = useActiveFamilyId();
+  
 
   useEffect(() => {
-    const syncStoredId = () => {
-      setStoredFamilyId(getStoredFamilyId());
+    const resetCategory = () => {
       setSelectedCategoryId(null);
     };
-    syncStoredId();
-    window.addEventListener('storage', syncStoredId);
-    window.addEventListener('active-family-changed', syncStoredId);
+    window.addEventListener('storage', resetCategory);
+    window.addEventListener('active-family-changed', resetCategory);
     return () => {
-      window.removeEventListener('storage', syncStoredId);
-      window.removeEventListener('active-family-changed', syncStoredId);
+      window.removeEventListener('storage', resetCategory);
+      window.removeEventListener('active-family-changed', resetCategory);
     };
   }, []);
 
-  const { data: familiesRes, isLoading, error } = useQuery({
-    queryKey: ['families'],
-    queryFn: () => getFamilies(),
-    retry: false,
-  });
-
-   const activeFamilyId = useMemo(() => {
-    const families = familiesRes?.data ?? [];
-    if (families.length === 0) return null;
-    const matched = storedFamilyId
-      ? families.find((fam) => fam._id === storedFamilyId)
-      : undefined;
-    return matched?._id ?? families[0]._id;
-  }, [familiesRes, storedFamilyId]);
-
-  const getErrorMessage = (): string | null => {
+    const getErrorMessage = (): string | null => {
     if (!error) return null;
     const err = error as AxiosError<ApiErrorResponse | { error?: string }>;
     const status = err.response?.status;
