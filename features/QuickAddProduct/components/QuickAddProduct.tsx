@@ -9,6 +9,7 @@ import { createShoppingItem } from '@/shared/services/shopping';
 import { Product } from '@/types/products';
 import { AxiosError } from 'axios';
 import { ApiErrorResponse } from '@/types/families';
+import { PRODUCT_UNITS } from '@/shared/constants/productUnits';
 
 interface QuickAddProductProps{
     familyId: string;
@@ -235,9 +236,9 @@ const QuickAddProduct = ({ familyId }: QuickAddProductProps) => {
                         disabled={isSubmitting}
                         aria-label="Одиниця виміру"
                     >
-                        {UNITS.map((u) => (
-                            <option key={u} value={u}>
-                                {u}
+                        {PRODUCT_UNITS.map((el) => (
+                            <option key={el} value={el}>
+                                {el}
                             </option>
                         ))}
                     </select>

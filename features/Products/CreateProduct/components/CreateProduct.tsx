@@ -12,6 +12,7 @@ import {
 import { CreateProductPayload } from '@/types/products';
 import { ApiErrorResponse } from '@/types/families';
 import css from './CreateProduct.module.css';
+import { PRODUCT_UNITS } from '@/shared/constants/productUnits';
 
 interface CreateProductProps {
   familyId: string;
@@ -255,11 +256,11 @@ const CreateProduct = ({ familyId }: CreateProductProps) => {
             className={css.select}
             disabled={isLoading}
           >
-            <option value="шт">шт</option>
-            <option value="кг">кг</option>
-            <option value="г">г</option>
-            <option value="л">л</option>
-            <option value="уп">уп</option>
+            {PRODUCT_UNITS.map((el) => (
+              <option key={el} value={el}>
+                {el}
+              </option>
+            ))}
           </select>
         </label>
       </div>

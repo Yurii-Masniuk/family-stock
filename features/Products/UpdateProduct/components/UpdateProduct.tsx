@@ -8,6 +8,7 @@ import { getProductById, updateProductById } from '@/shared/services/products';
 import { UpdateProductPayload } from '@/types/products';
 import { ApiErrorResponse } from '@/types/families';
 import css from './UpdateProduct.module.css';
+import { PRODUCT_UNITS } from '@/shared/constants/productUnits';
 
 interface UpdateProductProps {
   familyId: string;
@@ -132,11 +133,11 @@ const UpdateProduct = ({ productId, familyId, onSuccess }: UpdateProductProps) =
                         className={css.select}
                         disabled={isSubmitting}
                     >
-                        <option value="шт">шт</option>
-                        <option value="кг">кг</option>
-                        <option value="г">г</option>
-                        <option value="л">л</option>
-                        <option value="уп">уп</option>
+                        {PRODUCT_UNITS.map((el) => (
+                            <option key={el} value={el}>
+                                {el}
+                            </option>
+                        ))}
                     </select>
                 </label>
             </div>
