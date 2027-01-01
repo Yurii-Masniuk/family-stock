@@ -13,7 +13,7 @@ interface InviteMemberProps {
 };
 
 const InviteMember = ({ familyId, currentUserId }: InviteMemberProps) => {
-    const [expiresInDays, setExpiresInDays] = useState<number>(7);
+    const [expiresInDays, setExpiresInDays] = useState<number>(1);
     const [invitation, setInvitation] = useState<Invitation | null>(null);
     const [copied, setCopied] = useState(false);
 

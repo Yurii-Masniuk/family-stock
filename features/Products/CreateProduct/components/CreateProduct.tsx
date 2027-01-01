@@ -248,7 +248,7 @@ const CreateProduct = ({ familyId }: CreateProductProps) => {
         </div>
 
         <label className={css.field}>
-          <span className={css.label}>Стандартна од. виміру</span>
+          <span className={css.label}>Од. виміру</span>
           <select
             name="unit"
             value={unit}
