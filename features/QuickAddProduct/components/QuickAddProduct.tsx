@@ -15,8 +15,6 @@ interface QuickAddProductProps{
     familyId: string;
 };
 
-const UNITS = ['шт', 'кг', 'г', 'л', 'уп'];
-
 const QuickAddProduct = ({ familyId }: QuickAddProductProps) => {
     
     const queryClient = useQueryClient();
