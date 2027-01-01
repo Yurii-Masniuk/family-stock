@@ -1,19 +1,23 @@
 'use client';
 
-import css from './CreateProduct.module.css';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { createProduct } from '@/shared/services/products';
-import { createCategory, getCategories } from '@/shared/services/categories';
-import { CreateProductPayload } from '@/types/products';
-import { AxiosError } from 'axios';
-import { ApiErrorResponse } from '@/types/families';
 import { useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
+import { createProduct } from '@/shared/services/products';
+import {
+  createCategory,
+  getCategories,
+  updateCategoryById,
+} from '@/shared/services/categories';
+import { CreateProductPayload } from '@/types/products';
+import { ApiErrorResponse } from '@/types/families';
+import css from './CreateProduct.module.css';
 
-interface CreateProductProps{
-  familyId: string,
-};
+interface CreateProductProps {
+  familyId: string;
+}
 
-const CreateProduct = ({familyId}: CreateProductProps) => {
+const CreateProduct = ({ familyId }: CreateProductProps) => {
   const queryClient = useQueryClient();
 
   const [name, setName] = useState('');
@@ -23,6 +27,8 @@ const CreateProduct = ({familyId}: CreateProductProps) => {
 
   const [isAddingCategory, setIsAddingCategory] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState('');
+  const [isEditingCategory, setIsEditingCategory] = useState(false);
+  const [editCategoryName, setEditCategoryName] = useState('');
 
   const { data: categoriesResponse, isLoading: isCategoriesLoading } = useQuery({
     queryKey: ['categories', familyId],
@@ -31,6 +37,7 @@ const CreateProduct = ({familyId}: CreateProductProps) => {
   });
 
   const categories = categoriesResponse?.data ?? [];
+  const selectedCategory = categories.find((cat) => cat._id === categoryId);
 
   const createCategoryMutation = useMutation({
     mutationFn: (categoryName: string) =>
@@ -46,6 +53,19 @@ const CreateProduct = ({familyId}: CreateProductProps) => {
       setSuccessMessage(
         created?.name ? `Категорію «${created.name}» створено.` : 'Категорію створено.'
       );
+    },
+  });
+
+  const updateCategoryMutation = useMutation({
+    mutationFn: ({ id, name: nextName }: { id: string; name: string }) =>
+      updateCategoryById({ familyId, categoryId: id }, { name: nextName }),
+    onSuccess: (res) => {
+      const updatedName = res?.data?.name ?? editCategoryName.trim();
+      setEditCategoryName('');
+      setIsEditingCategory(false);
+      queryClient.invalidateQueries({ queryKey: ['categories', familyId] });
+      queryClient.invalidateQueries({ queryKey: ['products', familyId] });
+      setSuccessMessage(`Категорію перейменовано на «${updatedName}».`);
     },
   });
 
@@ -70,38 +90,70 @@ const CreateProduct = ({familyId}: CreateProductProps) => {
     createCategoryMutation.mutate(trimmed);
   };
 
-  const handleSubmit = (formData: FormData) => {
-    const rawName = (formData.get('name') as string)?.trim();
-    const rawCategoryId = formData.get('categoryId') as string;
-    const rawUnit = (formData.get('unit') as string) || 'шт';
+  const handleToggleEditCategory = () => {
+    if (!selectedCategory) return;
+    if (isEditingCategory) {
+      setIsEditingCategory(false);
+      setEditCategoryName('');
+    } else {
+      setIsAddingCategory(false);
+      setNewCategoryName('');
+      setEditCategoryName(selectedCategory.name);
+      setIsEditingCategory(true);
+    }
+  };
 
-    if (!rawName) return;
+  const handleUpdateCategory = () => {
+    const trimmed = editCategoryName.trim();
+    if (!selectedCategory || !trimmed || updateCategoryMutation.isPending) return;
+    if (trimmed === selectedCategory.name.trim()) {
+      setIsEditingCategory(false);
+      return;
+    }
+    setSuccessMessage(null);
+    updateCategoryMutation.mutate({ id: selectedCategory._id, name: trimmed });
+  };
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const trimmed = name.trim();
+    if (!trimmed || mutation.isPending) return;
 
     setSuccessMessage(null);
     const data: CreateProductPayload = {
-      name: rawName,
-      categoryId: rawCategoryId || null,
-      unit: rawUnit,
+      name: trimmed,
+      categoryId: categoryId || null,
+      unit: unit || 'шт',
     };
 
     mutation.mutate(data);
   };
 
   const getErrorMessage = () => {
-    const error = mutation.error || createCategoryMutation.error;
+    const error =
+      mutation.error ||
+      createCategoryMutation.error ||
+      updateCategoryMutation.error;
     if (!error) return null;
     const err = error as AxiosError<ApiErrorResponse | { error?: string }>;
     const responseError = err.response?.data?.error;
     if (typeof responseError === 'string') return responseError;
-    return (responseError?.message || err.message || 'Помилка при виконанні запиту');
+    return (
+      responseError?.message ||
+      err.message ||
+      'Помилка при виконанні запиту'
+    );
   };
-    
+
   const errMessage = getErrorMessage();
-  const isLoading = mutation.isPending || createCategoryMutation.isPending;
+  const isLoading =
+    mutation.isPending ||
+    createCategoryMutation.isPending ||
+    updateCategoryMutation.isPending;
   const isFormValid = name.trim().length > 0;
 
   return (
-    <form className={css.formCreateProduct} action={handleSubmit}>
+    <form className={css.formCreateProduct} onSubmit={handleSubmit}>
       <div className={css.header}>
         <div className={css.iconWrapper}>
           <svg
@@ -147,23 +199,41 @@ const CreateProduct = ({familyId}: CreateProductProps) => {
             <label htmlFor="product-category" className={css.label}>
               Категорія
             </label>
-            <button
-              type="button"
-              className={css.addCategoryToggle}
-              onClick={() => {
-                setIsAddingCategory((prev) => !prev);
-                setNewCategoryName('');
-              }}
-              disabled={isLoading}
-            >
-              {isAddingCategory ? 'Скасувати' : '+ Нова'}
-            </button>
+            <div className={css.categoryActions}>
+              {selectedCategory && (
+                <button
+                  type="button"
+                  className={css.addCategoryToggle}
+                  onClick={handleToggleEditCategory}
+                  disabled={isLoading}
+                >
+                  {isEditingCategory ? 'Скасувати' : 'Редагувати'}
+                </button>
+              )}
+              <button
+                type="button"
+                className={css.addCategoryToggle}
+                onClick={() => {
+                  setIsEditingCategory(false);
+                  setEditCategoryName('');
+                  setIsAddingCategory((prev) => !prev);
+                  setNewCategoryName('');
+                }}
+                disabled={isLoading}
+              >
+                {isAddingCategory ? 'Скасувати' : '+ Нова'}
+              </button>
+            </div>
           </div>
           <select
             id="product-category"
             name="categoryId"
             value={categoryId}
-            onChange={(e) => setCategoryId(e.target.value)}
+            onChange={(e) => {
+              setCategoryId(e.target.value);
+              setIsEditingCategory(false);
+              setEditCategoryName('');
+            }}
             className={css.select}
             disabled={isCategoriesLoading || isLoading}
           >
@@ -218,6 +288,41 @@ const CreateProduct = ({familyId}: CreateProductProps) => {
             className={css.createCategoryBtn}
           >
             {createCategoryMutation.isPending ? '...' : 'Додати'}
+          </button>
+        </div>
+      )}
+
+      {isEditingCategory && selectedCategory && (
+        <div className={css.newCategoryBox}>
+          <input
+            type="text"
+            value={editCategoryName}
+            onChange={(e) => setEditCategoryName(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                handleUpdateCategory();
+              }
+              if (e.key === 'Escape') {
+                e.preventDefault();
+                setIsEditingCategory(false);
+                setEditCategoryName('');
+              }
+            }}
+            placeholder="Нова назва категорії"
+            className={css.input}
+            disabled={updateCategoryMutation.isPending}
+            autoFocus
+          />
+          <button
+            type="button"
+            onClick={handleUpdateCategory}
+            disabled={
+              !editCategoryName.trim() || updateCategoryMutation.isPending
+            }
+            className={css.createCategoryBtn}
+          >
+            {updateCategoryMutation.isPending ? '...' : 'Зберегти'}
           </button>
         </div>
       )}

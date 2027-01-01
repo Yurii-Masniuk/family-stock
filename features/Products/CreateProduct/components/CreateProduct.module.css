@@ -72,6 +72,12 @@
     gap: 8px;
 }
 
+.categoryActions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
 .addCategoryToggle {
     padding: 0;
     border: none;
