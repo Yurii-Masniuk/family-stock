@@ -6,13 +6,12 @@ import { ApiErrorResponse } from '@/types/families';
 import CreateProduct from '@/features/Products/CreateProduct/components/CreateProduct';
 import ProductsCatalog from '@/features/Products/ProductsCatalog/components/ProductsCatalog';
 import css from './page.module.css';
-import { useFamily } from '@/shared/hooks/useFamily';
-import { useProductActiveFamilyId } from '@/shared/hooks/useProduct';
+import { useActiveFamilyId, useFamily } from '@/shared/hooks/useFamily';
 
 const Page = () => {
   const currentUserId = useAuthStore((s) => s.user?._id);
   const { isLoading, error } = useFamily();
-  const activeFamilyId = useProductActiveFamilyId();
+  const activeFamilyId = useActiveFamilyId();
 
   if (isLoading) {
     return <div className={css.page}>Завантаження...</div>;
@@ -45,9 +44,9 @@ const Page = () => {
 
   return (
     <div className={css.page}>
-      <CreateProduct familyId={activeFamilyId} />
+      <CreateProduct key={`create-${activeFamilyId}`} familyId={activeFamilyId} />
       <ProductsCatalog
-        key={activeFamilyId}
+        key={`catalog-${activeFamilyId}`}
         familyId={activeFamilyId}
         currentUserId={currentUserId}
       />
