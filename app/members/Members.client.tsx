@@ -7,6 +7,7 @@ import InviteMember from '@/features/Invitation/components/InviteMember';
 import css from './page.module.css';
 import { useAuthStore } from '@/shared/stores/auth';
 import { useActiveFamilyId, useFamily } from '@/shared/hooks/useFamily';
+import Loader from '@/shared/Loader/components/Loader';
 
 const MembersPage = () => {
   const currentUserId = useAuthStore((s) => s.user?._id);
@@ -15,7 +16,9 @@ const MembersPage = () => {
   const activeFamilyId = useActiveFamilyId();
 
   if (isLoading) {
-    return <div className={css.page}>Завантаження...</div>;
+    return <div className={css.page}>
+      <Loader text="Завантаження учасників..." />
+    </div>;
   }
 
   if (error) {
@@ -39,7 +42,11 @@ const MembersPage = () => {
 
   if (!activeFamilyId) {
     return (
-      <div className={css.page}>Спочатку створіть або оберіть родину</div>
+      <div className={css.page}>
+        <p className={css.emptyStateText}>
+          Спочатку створіть або оберіть родину
+        </p>
+      </div>
     );
   }
 

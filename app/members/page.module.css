@@ -4,3 +4,10 @@
     gap: 16px;
     width: 100%;
 }
+
+.emptyStateText {
+    margin: 16px 0;
+    font-size: 13px;
+    color: var(--text-secondary, #64748b);
+    text-align: center;
+}

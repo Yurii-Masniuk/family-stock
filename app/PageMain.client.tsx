@@ -8,6 +8,7 @@ import CategoryFilter from '@/features/CategoryFilter/components/CategoryFilter'
 import ProductsList from '@/features/Products/ProductsList/components/ProductsList';
 import css from './page.module.css';
 import { useActiveFamilyId, useFamily } from '@/shared/hooks/useFamily';
+import Loader from '@/shared/Loader/components/Loader';
 
 
 const PageMainClientPage = () => {
@@ -67,7 +68,7 @@ const PageMainClientPage = () => {
 
   if (isLoading) {
     return <div className={css.Home}>
-      <p className={css.loadingText}>Завантаження...</p>
+      <Loader text="Завантаження списку..." />
     </div>;
   }
 
@@ -85,7 +86,11 @@ const PageMainClientPage = () => {
 
   if (!activeFamilyId) {
     return (
-      <div className={css.Home}>Спочатку створіть або оберіть родину</div>
+      <div className={css.page}>
+        <p className={css.emptyStateText}>
+          Спочатку створіть або оберіть родину
+        </p>
+      </div>
     );
   }
 

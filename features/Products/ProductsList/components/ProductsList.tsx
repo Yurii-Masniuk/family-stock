@@ -14,6 +14,7 @@ import { Category } from '@/types/categories';
 import { ApiErrorResponse, Member } from '@/types/families';
 import { ShoppingItem } from '@/types/shopping';
 import { useAuthStore } from '@/shared/stores/auth';
+import Loader from '@/shared/Loader/components/Loader';
 
 interface ProductsListProps {
   familyId: string;
@@ -198,8 +199,8 @@ const ProductsList = ({ familyId, selectedCategoryId = null }: ProductsListProps
   const errMessage = getErrorMessage();
 
   if (isLoading) {
-    return <p className={css.stateText}>Завантаження списку...</p>;
-  };
+    return <Loader text="Завантаження списку..." />;
+  }
 
   return (
     <div className={css.wrapper}>

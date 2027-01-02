@@ -1,11 +1,7 @@
-import css from './loading.module.css';
+import Loader from "@/shared/Loader/components/Loader"
 
 const Loading = () => {
-    return (
-        <p className={css.loadingText} role="status" aria-live="polite">
-            Завантаження...
-        </p>
-    );
+    return <Loader />;
 };
 
 export default Loading;
