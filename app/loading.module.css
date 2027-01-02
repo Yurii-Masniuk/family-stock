@@ -7,3 +7,10 @@
     color: #0284c7;
     font-weight: 500;
 }
+
+.loadingText {
+    margin: 16px 0;
+    font-size: 13px;
+    color: var(--text-secondary, #64748b);
+    text-align: center;
+}

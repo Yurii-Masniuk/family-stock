@@ -2,9 +2,9 @@ import css from './loading.module.css';
 
 const Loading = () => {
     return (
-        <div className={css.loading}>
+        <p className={css.loadingText} role="status" aria-live="polite">
             Завантаження...
-        </div>
+        </p>
     );
 };
 

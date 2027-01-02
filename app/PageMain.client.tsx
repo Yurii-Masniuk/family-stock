@@ -1,15 +1,12 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
 import { AxiosError } from 'axios';
-import { getFamilies } from '@/shared/services/families';
 import { ApiErrorResponse } from '@/types/families';
 import QuickAddProduct from '@/features/QuickAddProduct/components/QuickAddProduct';
 import CategoryFilter from '@/features/CategoryFilter/components/CategoryFilter';
 import ProductsList from '@/features/Products/ProductsList/components/ProductsList';
 import css from './page.module.css';
-import { ACTIVE_FAMILY_STORAGE_KEY } from '@/features/MyFamilies/FamilyList/components/FamilyList';
 import { useActiveFamilyId, useFamily } from '@/shared/hooks/useFamily';
 
 
@@ -68,8 +65,10 @@ const PageMainClientPage = () => {
     }
   };
 
-   if (isLoading) {
-    return <div className={css.Home}>Завантаження...</div>;
+  if (isLoading) {
+    return <div className={css.Home}>
+      <p className={css.loadingText}>Завантаження...</p>
+    </div>;
   }
 
   const errMessage = getErrorMessage();

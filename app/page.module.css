@@ -3,3 +3,10 @@
   flex-direction: column;
   gap: 16px;
 }
+
+.loadingText {
+  margin: 16px 0;
+  font-size: 13px;
+  color: var(--text-secondary, #64748b);
+  text-align: center;
+}
